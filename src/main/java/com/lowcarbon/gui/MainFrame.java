@@ -2,6 +2,7 @@ package com.lowcarbon.gui;
 
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.User;
+import com.lowcarbon.gui.panel.ChangePasswordDialog;
 import com.lowcarbon.gui.panel.FavoritePanel;
 import com.lowcarbon.gui.panel.ItemListPanel;
 import com.lowcarbon.gui.panel.ItemManagePanel;
@@ -304,6 +305,10 @@ public class MainFrame extends JFrame {
         String roleText = user.isAdmin() ? "管理员" : "普通用户";
         userPanel.add(new JLabel("欢迎，" + user.getUsername()
                 + "（" + roleText + "，信用分：" + user.getCreditScore() + "）"));
+        JButton changePasswordButton = new JButton("修改密码");
+        changePasswordButton.addActionListener(e ->
+                new ChangePasswordDialog(this, this).setVisible(true));
+        userPanel.add(changePasswordButton);
         JButton logoutButton = new JButton("退出登录");
         logoutButton.addActionListener(e -> logout());
         userPanel.add(logoutButton);
