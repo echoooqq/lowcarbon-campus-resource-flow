@@ -20,6 +20,7 @@ import com.lowcarbon.factory.ServiceFactory;
 import com.lowcarbon.observer.CreditAdjustObserver;
 import com.lowcarbon.observer.ItemStatusObserver;
 import com.lowcarbon.service.AdminService;
+import com.lowcarbon.service.FavoriteService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.service.ReviewService;
 import com.lowcarbon.service.StatisticsService;
@@ -673,6 +674,40 @@ public class SystemIntegrationTest {
 
         // 清理
         Files.deleteIfExists(tempFile);
+    }
+
+    // =========================================================================
+    // 扩展功能：收藏
+    // =========================================================================
+
+    /**
+     * FAV-01：买家收藏物品 → 重复收藏被拒 → 我的收藏列表可见 → 取消收藏。
+     */
+    @Test
+    public void testFavorite_EndToEnd() {
+        FavoriteService favoriteService = ServiceFactory.getFavoriteService();
+        User buyer = userService.register("fav_buyer", "pass1234", "pass1234");
+        User seller = userService.register("fav_seller", "pass1234", "pass1234");
+        Long catId = itemService.listAllCategories().get(0).getCategoryId();
+        Item item = itemService.publish(seller.getUserId(), "高数教材", catId,
+                null, 20.0, TradeType.SELL, null);
+
+        assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+
+        favoriteService.addFavorite(buyer.getUserId(), item.getItemId());
+        assertTrue(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+        List<Item> favorites = favoriteService.listFavorites(buyer.getUserId());
+        assertEquals(1, favorites.size());
+        assertEquals(item.getItemId(), favorites.get(0).getItemId());
+        assertEquals(1, favoriteService.countFavorites(buyer.getUserId()));
+
+        BusinessException dup = assertThrows(BusinessException.class,
+                () -> favoriteService.addFavorite(buyer.getUserId(), item.getItemId()));
+        assertTrue(dup.getMessage().contains("已收藏"));
+
+        favoriteService.removeFavorite(buyer.getUserId(), item.getItemId());
+        assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+        assertTrue(favoriteService.listFavorites(buyer.getUserId()).isEmpty());
     }
 
     // =========================================================================

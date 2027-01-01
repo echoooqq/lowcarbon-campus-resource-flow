@@ -85,6 +85,20 @@ CREATE INDEX IF NOT EXISTS idx_review_record   ON review(record_id);
 CREATE INDEX IF NOT EXISTS idx_review_reviewer ON review(reviewer_id);
 CREATE INDEX IF NOT EXISTS idx_review_reviewee ON review(reviewee_id);
 
+-- ==================== favorite — 物品收藏表 ====================
+CREATE TABLE IF NOT EXISTS favorite (
+    favorite_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    item_id     INTEGER NOT NULL,
+    create_time INTEGER NOT NULL,
+    UNIQUE (user_id, item_id),
+    FOREIGN KEY (user_id) REFERENCES user(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES item(item_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_fav_user ON favorite(user_id);
+CREATE INDEX IF NOT EXISTS idx_fav_item ON favorite(item_id);
+
 -- ======================================================================
 -- 初始化数据（使用 INSERT OR IGNORE 保证脚本可重复执行）
 -- ======================================================================

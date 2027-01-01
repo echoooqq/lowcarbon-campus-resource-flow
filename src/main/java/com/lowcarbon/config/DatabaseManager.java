@@ -328,6 +328,7 @@ public final class DatabaseManager {
              Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = OFF");
             // 按外键依赖顺序清空
+            stmt.execute("DELETE FROM favorite");
             stmt.execute("DELETE FROM review");
             stmt.execute("DELETE FROM transaction_record");
             stmt.execute("DELETE FROM item");
@@ -335,7 +336,7 @@ public final class DatabaseManager {
             stmt.execute("DELETE FROM category");
             // 重置自增序列（SQLite AUTOINCREMENT 依赖 sqlite_sequence 表）
             stmt.execute("DELETE FROM sqlite_sequence WHERE name IN "
-                    + "('review','transaction_record','item','user','category')");
+                    + "('favorite','review','transaction_record','item','user','category')");
             stmt.execute("PRAGMA foreign_keys = ON");
 
             // 重新插入 schema.sql 预置的 4 个分类

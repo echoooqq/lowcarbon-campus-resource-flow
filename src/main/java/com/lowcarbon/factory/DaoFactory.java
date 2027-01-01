@@ -1,11 +1,13 @@
 package com.lowcarbon.factory;
 
 import com.lowcarbon.dao.CategoryDao;
+import com.lowcarbon.dao.FavoriteDao;
 import com.lowcarbon.dao.ItemDao;
 import com.lowcarbon.dao.ReviewDao;
 import com.lowcarbon.dao.TransactionDao;
 import com.lowcarbon.dao.UserDao;
 import com.lowcarbon.dao.impl.CategoryDaoImpl;
+import com.lowcarbon.dao.impl.FavoriteDaoImpl;
 import com.lowcarbon.dao.impl.ItemDaoImpl;
 import com.lowcarbon.dao.impl.ReviewDaoImpl;
 import com.lowcarbon.dao.impl.TransactionDaoImpl;
@@ -74,5 +76,14 @@ public final class DaoFactory {
      */
     public static ReviewDao getReviewDao() {
         return new ReviewDaoImpl();
+    }
+
+    /**
+     * 创建收藏 DAO。
+     *
+     * @return FavoriteDao 接口引用
+     */
+    public static FavoriteDao getFavoriteDao() {
+        return new FavoriteDaoImpl();
     }
 }

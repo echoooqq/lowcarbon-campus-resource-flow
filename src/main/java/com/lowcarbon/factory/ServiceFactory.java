@@ -1,6 +1,7 @@
 package com.lowcarbon.factory;
 
 import com.lowcarbon.service.AdminService;
+import com.lowcarbon.service.FavoriteService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.service.ReviewService;
 import com.lowcarbon.service.StatisticsService;
@@ -29,6 +30,7 @@ import com.lowcarbon.service.UserService;
  *   TransactionService   ← TransactionDao, ItemDao, UserDao
  *   StatisticsService    ← 5 个 DAO
  *   ReviewService        ← ReviewDao, TransactionDao, ItemDao, UserService
+ *   FavoriteService      ← FavoriteDao, UserDao, ItemDao
  *   AdminService         ← UserDao, ItemDao, UserService, ItemService, StatisticsService
  * </pre>
  *
@@ -75,6 +77,13 @@ public final class ServiceFactory {
                     USER_SERVICE
             );
 
+    private static final FavoriteService FAVORITE_SERVICE =
+            new FavoriteService(
+                    DaoFactory.getFavoriteDao(),
+                    DaoFactory.getUserDao(),
+                    DaoFactory.getItemDao()
+            );
+
     private static final AdminService ADMIN_SERVICE =
             new AdminService(
                     DaoFactory.getUserDao(),
@@ -118,5 +127,10 @@ public final class ServiceFactory {
     /** 获取管理员 Service（全局单例，内部持有的是上面同一组基础 Service）。 */
     public static AdminService getAdminService() {
         return ADMIN_SERVICE;
+    }
+
+    /** 获取收藏 Service（全局单例）。 */
+    public static FavoriteService getFavoriteService() {
+        return FAVORITE_SERVICE;
     }
 }

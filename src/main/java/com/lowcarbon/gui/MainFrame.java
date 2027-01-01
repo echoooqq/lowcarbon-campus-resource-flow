@@ -2,6 +2,7 @@ package com.lowcarbon.gui;
 
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.User;
+import com.lowcarbon.gui.panel.FavoritePanel;
 import com.lowcarbon.gui.panel.ItemListPanel;
 import com.lowcarbon.gui.panel.ItemManagePanel;
 import com.lowcarbon.gui.panel.ItemPublishPanel;
@@ -62,6 +63,9 @@ public class MainFrame extends JFrame {
     /** 内容区卡片名：我发布的物品管理。 */
     public static final String CONTENT_ITEM_MANAGE = "ITEM_MANAGE";
 
+    /** 内容区卡片名：我的收藏。 */
+    public static final String CONTENT_FAVORITES = "FAVORITES";
+
     /** 内容区卡片名：流转记录。 */
     public static final String CONTENT_TX = "TX";
 
@@ -92,6 +96,9 @@ public class MainFrame extends JFrame {
 
     /** 我发布的物品管理面板。 */
     private ItemManagePanel itemManagePanel;
+
+    /** 我的收藏面板。 */
+    private FavoritePanel favoritePanel;
 
     /** 流转记录面板。 */
     private TransactionPanel txPanel;
@@ -223,6 +230,18 @@ public class MainFrame extends JFrame {
     }
 
     /**
+     * 导航到"我的收藏"面板，并刷新收藏列表。
+     */
+    public void showFavoritePanel() {
+        if (contentLayout == null || favoritePanel == null) {
+            return;
+        }
+        itemPublishPanel.exitEditMode();
+        contentLayout.show(contentPanel, CONTENT_FAVORITES);
+        favoritePanel.refresh();
+    }
+
+    /**
      * 导航到流转记录面板，并刷新列表。
      */
     public void showTransactionPanel() {
@@ -307,6 +326,10 @@ public class MainFrame extends JFrame {
         navItemManage.addActionListener(e -> showItemManage());
         navPanel.add(navItemManage);
 
+        JButton navFavorites = createNavButton("我的收藏");
+        navFavorites.addActionListener(e -> showFavoritePanel());
+        navPanel.add(navFavorites);
+
         JButton navTx = createNavButton("流转记录");
         navTx.addActionListener(e -> showTransactionPanel());
         navPanel.add(navTx);
@@ -343,6 +366,9 @@ public class MainFrame extends JFrame {
 
         itemManagePanel = new ItemManagePanel(this);
         contentPanel.add(itemManagePanel, CONTENT_ITEM_MANAGE);
+
+        favoritePanel = new FavoritePanel(this);
+        contentPanel.add(favoritePanel, CONTENT_FAVORITES);
 
         txPanel = new TransactionPanel(this);
         contentPanel.add(txPanel, CONTENT_TX);
