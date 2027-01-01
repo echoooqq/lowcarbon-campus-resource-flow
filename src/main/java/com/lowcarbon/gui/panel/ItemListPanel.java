@@ -2,16 +2,21 @@ package com.lowcarbon.gui.panel;
 
 import com.lowcarbon.entity.Category;
 import com.lowcarbon.entity.Item;
+import com.lowcarbon.entity.ItemImage;
 import com.lowcarbon.entity.ItemStatus;
 import com.lowcarbon.entity.TradeType;
 import com.lowcarbon.entity.User;
 import com.lowcarbon.exception.BusinessException;
 import com.lowcarbon.gui.MainFrame;
+import com.lowcarbon.service.FavoriteService;
+import com.lowcarbon.service.ImageStorageService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.service.UserService;
 import com.lowcarbon.util.Validator;
 
+import javax.imageio.ImageIO;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -26,6 +31,10 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -42,10 +51,10 @@ import java.util.logging.Logger;
  * <ul>
  *   <li>表格展示在售物品（名称/分类/价格/交易类型/状态/发布人/信用分/标签/发布时间）</li>
  *   <li>组合筛选：关键词模糊搜索（S-02）+ 分类筛选（S-01）+ 价格区间（S-03）</li>
- *   <li>双击行或点击"查看详情"查看物品完整信息</li>
+ *   <li>双击行或点击"查看详情"查看物品完整信息；"查看图片"打开物品上传的图片</li>
+ *   <li>选中物品后可收藏 / 取消收藏（S-05），收藏列表见"我的收藏"面板</li>
  * </ul>
  * <p>
- * 说明：收藏功能（S-05）因数据库 Schema 未包含收藏表，本期不实现。
  * 所有数据库操作均在 {@link SwingWorker} 中异步执行，避免阻塞事件派发线程。
  *
  * @author lowcarbon-team
@@ -66,6 +75,8 @@ public class ItemListPanel extends JPanel {
     private final MainFrame mainFrame;
     private final ItemService itemService;
     private final UserService userService;
+    private final FavoriteService favoriteService;
+    private final ImageStorageService imageService;
 
     private final JTextField keywordField;
     private final JComboBox<Category> categoryCombo;
@@ -77,6 +88,9 @@ public class ItemListPanel extends JPanel {
     private final JButton searchButton;
     private final JButton refreshButton;
     private final JButton detailButton;
+    private final JButton viewImageButton;
+    private final JButton favoriteButton;
+    private final JButton unfavoriteButton;
 
     /** 当前表格数据对应的物品列表（行索引与表格行一致）。 */
     private List<Item> currentItems = new ArrayList<>();
@@ -90,6 +104,8 @@ public class ItemListPanel extends JPanel {
         this.mainFrame = mainFrame;
         this.itemService = new ItemService();
         this.userService = new UserService();
+        this.favoriteService = new FavoriteService();
+        this.imageService = new ImageStorageService();
 
         setLayout(new BorderLayout(5, 5));
 
@@ -137,9 +153,15 @@ public class ItemListPanel extends JPanel {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         refreshButton = new JButton("刷新");
         detailButton = new JButton("查看详情");
+        viewImageButton = new JButton("查看图片");
+        favoriteButton = new JButton("收藏");
+        unfavoriteButton = new JButton("取消收藏");
         countLabel = new JLabel("共 0 条");
         bottomPanel.add(refreshButton);
         bottomPanel.add(detailButton);
+        bottomPanel.add(viewImageButton);
+        bottomPanel.add(favoriteButton);
+        bottomPanel.add(unfavoriteButton);
         bottomPanel.add(countLabel);
         add(bottomPanel, BorderLayout.SOUTH);
 
@@ -148,6 +170,9 @@ public class ItemListPanel extends JPanel {
         resetButton.addActionListener(e -> doReset());
         refreshButton.addActionListener(e -> doSearch());
         detailButton.addActionListener(e -> showSelectedDetail());
+        viewImageButton.addActionListener(e -> showSelectedImage());
+        favoriteButton.addActionListener(e -> doFavorite(true));
+        unfavoriteButton.addActionListener(e -> doFavorite(false));
         // 关键词框回车触发搜索；双击行查看详情
         keywordField.addActionListener(e -> doSearch());
         itemTable.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -171,6 +196,13 @@ public class ItemListPanel extends JPanel {
      */
     public void refresh() {
         doSearch();
+    }
+
+    /**
+     * 重新加载分类下拉框（管理员维护分类后，进入大厅时调用）。
+     */
+    public void refreshCategories() {
+        loadCategories();
     }
 
     /**
@@ -307,6 +339,110 @@ public class ItemListPanel extends JPanel {
         return "未知";
     }
 
+    // ==================== 收藏 / 取消收藏 ====================
+
+    /**
+     * 对当前选中物品执行收藏或取消收藏。
+     *
+     * @param favorite true 收藏；false 取消收藏
+     */
+    private void doFavorite(boolean favorite) {
+        User currentUser = mainFrame.getCurrentUser();
+        if (currentUser == null) {
+            JOptionPane.showMessageDialog(this, "请先登录",
+                    "提示", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int row = itemTable.getSelectedRow();
+        if (row < 0 || row >= currentItems.size()) {
+            JOptionPane.showMessageDialog(this, "请先在表格中选择一条物品记录",
+                    "提示", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        final Item item = currentItems.get(row);
+        final Long userId = currentUser.getUserId();
+        setButtonsEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                if (favorite) {
+                    favoriteService.addFavorite(userId, item.getItemId());
+                } else {
+                    favoriteService.removeFavorite(userId, item.getItemId());
+                }
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                setButtonsEnabled(true);
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(ItemListPanel.this,
+                            favorite ? "已收藏「" + item.getName() + "」" : "已取消收藏「" + item.getName() + "」",
+                            "成功", JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception e) {
+                    handleException(favorite ? "收藏失败" : "取消收藏失败", e);
+                }
+            }
+        }.execute();
+    }
+
+    // ==================== 图片查看 ====================
+
+    /**
+     * 查看选中物品上传的图片（等比缩放到最大 640×480 后弹窗展示）。
+     */
+    private void showSelectedImage() {
+        int row = itemTable.getSelectedRow();
+        if (row < 0 || row >= currentItems.size()) {
+            JOptionPane.showMessageDialog(this, "请先在表格中选择一条物品记录",
+                    "提示", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        final Item item = currentItems.get(row);
+        viewImageButton.setEnabled(false);
+        new SwingWorker<Object[], Void>() {
+            @Override
+            protected Object[] doInBackground() {
+                ItemImage image = imageService.findByItemId(item.getItemId());
+                File file = imageService.resolveImageFile(image);
+                return new Object[]{image, file};
+            }
+
+            @Override
+            protected void done() {
+                viewImageButton.setEnabled(true);
+                try {
+                    Object[] result = get();
+                    File file = (File) result[1];
+                    if (file == null) {
+                        JOptionPane.showMessageDialog(ItemListPanel.this,
+                                "该物品暂无图片", "提示", JOptionPane.INFORMATION_MESSAGE);
+                        return;
+                    }
+                    BufferedImage img = ImageIO.read(file);
+                    if (img == null) {
+                        JOptionPane.showMessageDialog(ItemListPanel.this,
+                                "图片文件无法读取", "提示", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    int maxW = 640;
+                    int maxH = 480;
+                    double scale = Math.min((double) maxW / img.getWidth(), (double) maxH / img.getHeight());
+                    scale = Math.min(scale, 1.0);
+                    int w = Math.max(1, (int) Math.round(img.getWidth() * scale));
+                    int h = Math.max(1, (int) Math.round(img.getHeight() * scale));
+                    Image scaled = img.getScaledInstance(w, h, Image.SCALE_SMOOTH);
+                    JOptionPane.showMessageDialog(ItemListPanel.this, new JLabel(new ImageIcon(scaled)),
+                            "物品图片 - " + item.getName(), JOptionPane.PLAIN_MESSAGE);
+                } catch (Exception e) {
+                    handleException("查看图片失败", e);
+                }
+            }
+        }.execute();
+    }
+
     // ==================== 详情查看 ====================
 
     /**
@@ -390,6 +526,9 @@ public class ItemListPanel extends JPanel {
         searchButton.setEnabled(enabled);
         refreshButton.setEnabled(enabled);
         detailButton.setEnabled(enabled);
+        viewImageButton.setEnabled(enabled);
+        favoriteButton.setEnabled(enabled);
+        unfavoriteButton.setEnabled(enabled);
     }
 
     /**

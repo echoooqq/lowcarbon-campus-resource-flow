@@ -1,5 +1,6 @@
 package com.lowcarbon.gui.panel;
 
+import com.lowcarbon.entity.Category;
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.ItemStatus;
 import com.lowcarbon.entity.User;
@@ -23,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
@@ -40,10 +42,11 @@ import java.util.logging.Logger;
 /**
  * 管理员后台面板（T4-6 / A-01 ~ A-05）。
  * <p>
- * 三标签页：
+ * 四标签页：
  * <ul>
  *   <li><b>用户管理</b>：表格展示全部用户，选中行可重置密码 / 变更角色 / 重置信用分 / 删除用户</li>
  *   <li><b>物品管理</b>：表格展示全部物品（含已下架），选中行可强制下架 / 重新上架</li>
+ *   <li><b>分类管理</b>：表格展示全部分类，可新增 / 编辑 / 删除分类</li>
  *   <li><b>统计导出</b>：快速一键 CSV 导出（复用 StatisticsService）</li>
  * </ul>
  * <p>
@@ -77,6 +80,15 @@ public class AdminPanel extends JPanel {
     private JButton forceOffShelfButton;
     private JButton relistButton;
 
+    // 分类管理
+    private JTable categoryTable;
+    private DefaultTableModel categoryTableModel;
+    private JButton categoryRefreshButton;
+    private JButton addCategoryButton;
+    private JButton editCategoryButton;
+    private JButton deleteCategoryButton;
+    private List<Category> currentCategories = new ArrayList<>();
+
     // 统计导出
     private JButton exportCsvButton;
 
@@ -94,6 +106,7 @@ public class AdminPanel extends JPanel {
         javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
         tabs.addTab("用户管理", buildUserTab());
         tabs.addTab("物品管理", buildItemTab());
+        tabs.addTab("分类管理", buildCategoryTab());
         tabs.addTab("统计导出", buildExportTab());
         add(tabs, BorderLayout.CENTER);
     }
@@ -166,6 +179,39 @@ public class AdminPanel extends JPanel {
         return new JScrollPane(root);
     }
 
+    private JScrollPane buildCategoryTab() {
+        JPanel root = new JPanel(new BorderLayout(4, 4));
+        root.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
+
+        String[] cols = {"分类ID", "名称", "描述"};
+        categoryTableModel = new DefaultTableModel(cols, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        categoryTable = new JTable(categoryTableModel);
+        categoryTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        categoryTable.setRowHeight(22);
+        root.add(new JScrollPane(categoryTable), BorderLayout.CENTER);
+
+        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        categoryRefreshButton = new JButton("刷新分类");
+        addCategoryButton = new JButton("新增分类");
+        editCategoryButton = new JButton("编辑分类");
+        deleteCategoryButton = new JButton("删除分类");
+        bottom.add(categoryRefreshButton);
+        bottom.add(Box.createHorizontalStrut(10));
+        bottom.add(addCategoryButton);
+        bottom.add(editCategoryButton);
+        bottom.add(deleteCategoryButton);
+        root.add(bottom, BorderLayout.SOUTH);
+
+        categoryRefreshButton.addActionListener(e -> refreshCategories());
+        addCategoryButton.addActionListener(e -> addCategory());
+        editCategoryButton.addActionListener(e -> editCategory());
+        deleteCategoryButton.addActionListener(e -> deleteCategory());
+
+        return new JScrollPane(root);
+    }
+
     private JScrollPane buildExportTab() {
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
@@ -208,6 +254,41 @@ public class AdminPanel extends JPanel {
     public void refresh() {
         refreshUsers();
         refreshItems();
+        refreshCategories();
+    }
+
+    private void refreshCategories() {
+        User me = mainFrame.getCurrentUser();
+        if (me == null) return;
+        categoryRefreshButton.setEnabled(false);
+        new SwingWorker<List<Category>, Void>() {
+            @Override
+            protected List<Category> doInBackground() {
+                return adminService.listAllCategories(me.getUserId());
+            }
+
+            @Override
+            protected void done() {
+                categoryRefreshButton.setEnabled(true);
+                try {
+                    fillCategoryTable(get());
+                } catch (Exception e) {
+                    handleException("查询分类失败", e);
+                }
+            }
+        }.execute();
+    }
+
+    private void fillCategoryTable(List<Category> categories) {
+        currentCategories = categories;
+        categoryTableModel.setRowCount(0);
+        for (Category c : categories) {
+            categoryTableModel.addRow(new Object[]{
+                    c.getCategoryId(),
+                    c.getName(),
+                    c.getDescription() == null ? "" : c.getDescription()
+            });
+        }
     }
 
     private void refreshUsers() {
@@ -530,6 +611,146 @@ public class AdminPanel extends JPanel {
                     refreshItems();
                 } catch (Exception e) {
                     handleException("重新上架失败", e);
+                }
+            }
+        }.execute();
+    }
+
+    // ==================== 分类操作 ====================
+
+    /**
+     * 弹出分类名称/描述输入框。
+     *
+     * @return 长度为 2 的数组 {name, description}；用户取消返回 null
+     */
+    private String[] promptCategory(String title, String initName, String initDesc) {
+        JTextField nameField = new JTextField(initName == null ? "" : initName, 20);
+        JTextField descField = new JTextField(initDesc == null ? "" : initDesc, 20);
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.add(new JLabel("分类名称 *（最多 " + Validator.MAX_CATEGORY_NAME_LENGTH + " 字）"));
+        panel.add(nameField);
+        panel.add(Box.createVerticalStrut(8));
+        panel.add(new JLabel("分类描述（可选，最多 " + Validator.MAX_CATEGORY_DESC_LENGTH + " 字）"));
+        panel.add(descField);
+        int ok = JOptionPane.showConfirmDialog(this, panel, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (ok != JOptionPane.OK_OPTION) {
+            return null;
+        }
+        return new String[]{nameField.getText().trim(), descField.getText().trim()};
+    }
+
+    private void addCategory() {
+        User me = mainFrame.getCurrentUser();
+        if (me == null) return;
+        String[] input = promptCategory("新增分类", "", "");
+        if (input == null) return;
+        String err = Validator.validateCategoryName(input[0]);
+        if (err == null) {
+            err = Validator.validateCategoryDescription(input[1]);
+        }
+        if (err != null) {
+            JOptionPane.showMessageDialog(this, err, "输入错误", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        final String name = input[0];
+        final String desc = input[1];
+        addCategoryButton.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() {
+                adminService.addCategory(me.getUserId(), name, desc);
+                return null;
+            }
+            @Override protected void done() {
+                addCategoryButton.setEnabled(true);
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(AdminPanel.this, "分类新增成功",
+                            "成功", JOptionPane.INFORMATION_MESSAGE);
+                    refreshCategories();
+                } catch (Exception e) {
+                    handleException("新增分类失败", e);
+                }
+            }
+        }.execute();
+    }
+
+    private void editCategory() {
+        User me = mainFrame.getCurrentUser();
+        if (me == null) return;
+        int row = categoryTable.getSelectedRow();
+        if (row < 0 || row >= currentCategories.size()) {
+            JOptionPane.showMessageDialog(this, "请先选择一个分类",
+                    "提示", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        Category selected = currentCategories.get(row);
+        String[] input = promptCategory("编辑分类 #" + selected.getCategoryId(),
+                selected.getName(), selected.getDescription());
+        if (input == null) return;
+        String err = Validator.validateCategoryName(input[0]);
+        if (err == null) {
+            err = Validator.validateCategoryDescription(input[1]);
+        }
+        if (err != null) {
+            JOptionPane.showMessageDialog(this, err, "输入错误", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        final Long categoryId = selected.getCategoryId();
+        final String name = input[0];
+        final String desc = input[1];
+        editCategoryButton.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() {
+                adminService.updateCategory(me.getUserId(), categoryId, name, desc);
+                return null;
+            }
+            @Override protected void done() {
+                editCategoryButton.setEnabled(true);
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(AdminPanel.this, "分类修改成功",
+                            "成功", JOptionPane.INFORMATION_MESSAGE);
+                    refreshCategories();
+                } catch (Exception e) {
+                    handleException("修改分类失败", e);
+                }
+            }
+        }.execute();
+    }
+
+    private void deleteCategory() {
+        User me = mainFrame.getCurrentUser();
+        if (me == null) return;
+        int row = categoryTable.getSelectedRow();
+        if (row < 0 || row >= currentCategories.size()) {
+            JOptionPane.showMessageDialog(this, "请先选择一个分类",
+                    "提示", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        Category selected = currentCategories.get(row);
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "确定删除分类「" + selected.getName() + "」吗？\n"
+                        + "该分类下仍有物品时将被拒绝删除。",
+                "删除分类确认", JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) return;
+        final Long categoryId = selected.getCategoryId();
+        deleteCategoryButton.setEnabled(false);
+        new SwingWorker<Void, Void>() {
+            @Override protected Void doInBackground() {
+                adminService.deleteCategory(me.getUserId(), categoryId);
+                return null;
+            }
+            @Override protected void done() {
+                deleteCategoryButton.setEnabled(true);
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(AdminPanel.this, "分类已删除",
+                            "成功", JOptionPane.INFORMATION_MESSAGE);
+                    refreshCategories();
+                } catch (Exception e) {
+                    handleException("删除分类失败", e);
                 }
             }
         }.execute();

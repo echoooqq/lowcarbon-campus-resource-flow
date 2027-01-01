@@ -2,20 +2,25 @@ package com.lowcarbon.gui.panel;
 
 import com.lowcarbon.entity.Category;
 import com.lowcarbon.entity.Item;
+import com.lowcarbon.entity.ItemImage;
 import com.lowcarbon.entity.ItemStatus;
 import com.lowcarbon.entity.TradeType;
 import com.lowcarbon.entity.User;
 import com.lowcarbon.exception.BusinessException;
 import com.lowcarbon.gui.MainFrame;
+import com.lowcarbon.service.ImageStorageService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.util.Validator;
 
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -23,12 +28,17 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.filechooser.FileSystemView;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.util.HashMap;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -43,6 +53,8 @@ import java.util.logging.Logger;
  *       底部按钮显示"保存修改"，仅允许修改未成交/未下架的物品。</li>
  * </ul>
  * <p>
+ * 物品状态由用户直接选择（在售 / 已下架）；已预订 / 已成交由流转流程产生，不在此处选择。
+ * 可选上传一张物品图片（JPG / PNG / BMP，≤ 5MB，保存时由 ImageStorageService 自动压缩）。
  * 说明：Service 层通过 {@code operatorId} 严格校验权限，GUI 层不做越权假设。
  *
  * @author lowcarbon-team
@@ -52,22 +64,43 @@ public class ItemPublishPanel extends JPanel {
 
     private static final Logger LOGGER = Logger.getLogger(ItemPublishPanel.class.getName());
 
+    /** 图片预览框尺寸。 */
+    private static final int PREVIEW_WIDTH = 120;
+    private static final int PREVIEW_HEIGHT = 90;
+
     private final MainFrame mainFrame;
     private final ItemService itemService;
+    private final ImageStorageService imageService;
 
     // 表单字段
     private final JTextField nameField;
     private final JComboBox<Category> categoryCombo;
     private final JTextField priceField;
     private final JComboBox<TradeType> tradeTypeCombo;
+    private final JComboBox<ItemStatus> statusCombo;
     private final JTextField tagsField;
     private final JTextArea descArea;
+
+    // 图片字段
+    private final JTextField imageField;
+    private final JButton chooseImageButton;
+    private final JButton removeImageButton;
+    private final JLabel imagePreviewLabel;
 
     private final JButton submitButton;
     private final JButton cancelButton;
 
     /** 编辑模式下当前编辑的物品；新建模式为 null。 */
     private Item editingItem;
+
+    /** 新建选择、尚未上传的本地图片文件；null 表示未选择新图片。 */
+    private File selectedImageFile;
+
+    /** 编辑模式下用户是否点击了"移除图片"。 */
+    private boolean imageRemoved;
+
+    /** 编辑模式下该物品已有的图片记录；无图为 null。 */
+    private ItemImage existingImage;
 
     /** 分类下拉框模型（{@code categoryId} 为 null 的哨兵项已在面板初始化时移除）。 */
     private DefaultComboBoxModel<Category> categoryModel;
@@ -80,6 +113,7 @@ public class ItemPublishPanel extends JPanel {
     public ItemPublishPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
         this.itemService = new ItemService();
+        this.imageService = new ImageStorageService();
 
         setLayout(new BorderLayout(0, 10));
         setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
@@ -98,7 +132,31 @@ public class ItemPublishPanel extends JPanel {
         categoryCombo = createCategoryCombo(formPanel);
         priceField = createRow(formPanel, "价格（元，0 表示免费）");
         tradeTypeCombo = createTradeTypeCombo(formPanel);
+        statusCombo = createStatusCombo(formPanel);
         tagsField = createRow(formPanel, "标签（逗号分隔，可选）");
+
+        // 图片：选择 / 移除按钮 + 文件名 + 缩略预览
+        JLabel imageLabel = new JLabel("物品图片（可选，JPG / PNG / BMP，不超过 5MB，保存时自动压缩）");
+        imageLabel.setAlignmentX(LEFT_ALIGNMENT);
+        formPanel.add(imageLabel);
+        JPanel imagePanel = new JPanel(new BorderLayout(8, 0));
+        imagePanel.setAlignmentX(LEFT_ALIGNMENT);
+        imagePanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, PREVIEW_HEIGHT + 8));
+        JPanel imageButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        chooseImageButton = new JButton("选择图片");
+        removeImageButton = new JButton("移除图片");
+        imageButtonPanel.add(chooseImageButton);
+        imageButtonPanel.add(removeImageButton);
+        imagePanel.add(imageButtonPanel, BorderLayout.WEST);
+        imageField = new JTextField();
+        imageField.setEditable(false);
+        imagePanel.add(imageField, BorderLayout.CENTER);
+        imagePreviewLabel = new JLabel("未选择图片");
+        imagePreviewLabel.setPreferredSize(new Dimension(PREVIEW_WIDTH + 8, PREVIEW_HEIGHT + 4));
+        imagePreviewLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        imagePanel.add(imagePreviewLabel, BorderLayout.EAST);
+        formPanel.add(imagePanel);
+        formPanel.add(Box.createVerticalStrut(6));
 
         // 描述：多行
         JLabel descLabel = new JLabel("详细描述（可选，500 字以内）");
@@ -122,6 +180,8 @@ public class ItemPublishPanel extends JPanel {
 
         submitButton.addActionListener(e -> doSubmit());
         cancelButton.addActionListener(e -> clearForm());
+        chooseImageButton.addActionListener(e -> chooseImage());
+        removeImageButton.addActionListener(e -> removeImage());
 
         // 初始化分类下拉框（Service 异步加载）
         loadCategories();
@@ -150,9 +210,11 @@ public class ItemPublishPanel extends JPanel {
         selectCategory(item.getCategoryId());
         priceField.setText(String.format("%.2f", item.getPrice()));
         tradeTypeCombo.setSelectedItem(item.getTradeType() == null ? TradeType.SELL : item.getTradeType());
+        statusCombo.setSelectedItem(item.getStatus() == null ? ItemStatus.ON_SALE : item.getStatus());
         tagsField.setText(item.getTagsStr() == null ? "" : item.getTagsStr());
         descArea.setText(item.getDescription() == null ? "" : item.getDescription());
         descArea.setCaretPosition(0);
+        loadExistingImage(item);
         submitButton.setText("保存修改");
     }
 
@@ -162,6 +224,106 @@ public class ItemPublishPanel extends JPanel {
     public void exitEditMode() {
         editingItem = null;
         submitButton.setText("发布物品");
+        resetImageState();
+    }
+
+    // ==================== 图片选择 / 移除 ====================
+
+    /**
+     * 选择本地图片并显示缩略预览（实际校验与压缩在保存时由 Service 完成）。
+     */
+    private void chooseImage() {
+        JFileChooser chooser = new JFileChooser(FileSystemView.getFileSystemView().getHomeDirectory());
+        chooser.setDialogTitle("选择物品图片");
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "图片文件 (*.jpg, *.jpeg, *.png, *.bmp)", "jpg", "jpeg", "png", "bmp"));
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File file = chooser.getSelectedFile();
+        if (file == null || !file.isFile()) {
+            return;
+        }
+        ImageIcon preview = loadPreview(file);
+        if (preview == null) {
+            JOptionPane.showMessageDialog(this, "无法解析该文件，请确认是有效的图片",
+                    "输入错误", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        selectedImageFile = file;
+        imageRemoved = false;
+        imageField.setText(file.getName());
+        imagePreviewLabel.setText(null);
+        imagePreviewLabel.setIcon(preview);
+    }
+
+    /**
+     * 移除当前图片：新建模式仅清空选择；编辑模式标记为待删除已有图片。
+     */
+    private void removeImage() {
+        selectedImageFile = null;
+        imageRemoved = editingItem != null && existingImage != null;
+        imageField.setText("");
+        imagePreviewLabel.setIcon(null);
+        imagePreviewLabel.setText("未选择图片");
+    }
+
+    /**
+     * 编辑模式预填已有图片。
+     */
+    private void loadExistingImage(Item item) {
+        resetImageState();
+        try {
+            existingImage = imageService.findByItemId(item.getItemId());
+        } catch (BusinessException e) {
+            LOGGER.log(Level.WARNING, "加载物品图片失败: itemId=" + item.getItemId(), e);
+            return;
+        }
+        if (existingImage == null) {
+            return;
+        }
+        imageField.setText(existingImage.getOriginalName() == null
+                ? existingImage.getFilePath() : existingImage.getOriginalName());
+        File file = imageService.resolveImageFile(existingImage);
+        if (file != null) {
+            ImageIcon preview = loadPreview(file);
+            if (preview != null) {
+                imagePreviewLabel.setText(null);
+                imagePreviewLabel.setIcon(preview);
+            }
+        }
+    }
+
+    private void resetImageState() {
+        selectedImageFile = null;
+        imageRemoved = false;
+        existingImage = null;
+        if (imageField != null) {
+            imageField.setText("");
+            imagePreviewLabel.setIcon(null);
+            imagePreviewLabel.setText("未选择图片");
+        }
+    }
+
+    /**
+     * 读取本地图片并等比缩放到预览框大小；无法解析返回 null。
+     */
+    private static ImageIcon loadPreview(File file) {
+        try {
+            BufferedImage img = ImageIO.read(file);
+            if (img == null || img.getWidth() <= 0 || img.getHeight() <= 0) {
+                return null;
+            }
+            double scale = Math.min((double) PREVIEW_WIDTH / img.getWidth(),
+                    (double) PREVIEW_HEIGHT / img.getHeight());
+            scale = Math.min(scale, 1.0);
+            int w = Math.max(1, (int) Math.round(img.getWidth() * scale));
+            int h = Math.max(1, (int) Math.round(img.getHeight() * scale));
+            return new ImageIcon(img.getScaledInstance(w, h, Image.SCALE_SMOOTH));
+        } catch (IOException e) {
+            LOGGER.log(Level.WARNING, "读取图片预览失败: " + file.getAbsolutePath(), e);
+            return null;
+        }
     }
 
     // ==================== 提交（发布 / 保存修改） ====================
@@ -200,6 +362,10 @@ public class ItemPublishPanel extends JPanel {
         TradeType picked = (TradeType) tradeTypeCombo.getSelectedItem();
         tradeType = (picked == null) ? TradeType.SELL : picked;
 
+        final ItemStatus status;
+        ItemStatus pickedStatus = (ItemStatus) statusCombo.getSelectedItem();
+        status = (pickedStatus == null) ? ItemStatus.ON_SALE : pickedStatus;
+
         final String tags;
         String tagsRaw = tagsField.getText().trim();
         tags = tagsRaw.isEmpty() ? null : tagsRaw;
@@ -219,15 +385,25 @@ public class ItemPublishPanel extends JPanel {
         boolean isEdit = editingItem != null;
         submitButton.setEnabled(false);
         final boolean finalIsEdit = isEdit;
+        final File imageToSave = selectedImageFile;
+        final boolean removeExistingImage = isEdit && imageRemoved;
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
+                Long itemId;
                 if (finalIsEdit) {
-                    itemService.update(editingItem.getItemId(), currentUser.getUserId(),
-                            name, categoryId, description, price, tags);
+                    itemId = editingItem.getItemId();
+                    itemService.update(itemId, currentUser.getUserId(),
+                            name, categoryId, description, price, tags, status);
                 } else {
-                    itemService.publish(currentUser.getUserId(), name, categoryId,
-                            description, price, tradeType, tags);
+                    Item created = itemService.publish(currentUser.getUserId(), name, categoryId,
+                            description, price, tradeType, tags, status);
+                    itemId = created.getItemId();
+                }
+                if (imageToSave != null) {
+                    imageService.saveItemImage(itemId, currentUser.getUserId(), imageToSave);
+                } else if (removeExistingImage) {
+                    imageService.deleteItemImage(itemId, currentUser.getUserId());
                 }
                 return null;
             }
@@ -305,6 +481,31 @@ public class ItemPublishPanel extends JPanel {
         return combo;
     }
 
+    private JComboBox<ItemStatus> createStatusCombo(JPanel container) {
+        JLabel label = new JLabel("物品状态 *");
+        label.setAlignmentX(LEFT_ALIGNMENT);
+        ItemStatus[] selectable = Arrays.stream(ItemStatus.values())
+                .filter(ItemStatus::isUserSelectable)
+                .toArray(ItemStatus[]::new);
+        JComboBox<ItemStatus> combo = new JComboBox<>(selectable);
+        combo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
+                new JLabel(value == null ? "" : value.getLabel()));
+        combo.setSelectedItem(ItemStatus.ON_SALE);
+        combo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        container.add(label);
+        container.add(combo);
+        container.add(Box.createVerticalStrut(4));
+        return combo;
+    }
+
+    /**
+     * 重新加载分类下拉框（管理员维护分类后，进入发布面板时调用）。
+     */
+    public void refreshCategories() {
+        loadCategories();
+    }
+
     /**
      * 异步加载分类下拉框。
      */
@@ -357,6 +558,7 @@ public class ItemPublishPanel extends JPanel {
             categoryCombo.setSelectedIndex(0);
         }
         tradeTypeCombo.setSelectedItem(TradeType.SELL);
+        statusCombo.setSelectedItem(ItemStatus.ON_SALE);
         exitEditMode();
     }
 

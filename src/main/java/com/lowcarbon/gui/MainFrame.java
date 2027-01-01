@@ -2,6 +2,8 @@ package com.lowcarbon.gui;
 
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.User;
+import com.lowcarbon.gui.panel.ChangePasswordDialog;
+import com.lowcarbon.gui.panel.FavoritePanel;
 import com.lowcarbon.gui.panel.ItemListPanel;
 import com.lowcarbon.gui.panel.ItemManagePanel;
 import com.lowcarbon.gui.panel.ItemPublishPanel;
@@ -62,6 +64,9 @@ public class MainFrame extends JFrame {
     /** 内容区卡片名：我发布的物品管理。 */
     public static final String CONTENT_ITEM_MANAGE = "ITEM_MANAGE";
 
+    /** 内容区卡片名：我的收藏。 */
+    public static final String CONTENT_FAVORITES = "FAVORITES";
+
     /** 内容区卡片名：流转记录。 */
     public static final String CONTENT_TX = "TX";
 
@@ -92,6 +97,9 @@ public class MainFrame extends JFrame {
 
     /** 我发布的物品管理面板。 */
     private ItemManagePanel itemManagePanel;
+
+    /** 我的收藏面板。 */
+    private FavoritePanel favoritePanel;
 
     /** 流转记录面板。 */
     private TransactionPanel txPanel;
@@ -183,6 +191,7 @@ public class MainFrame extends JFrame {
         }
         itemPublishPanel.exitEditMode(); // 离开发布面板时放弃编辑中的未保存状态
         contentLayout.show(contentPanel, CONTENT_ITEM_LIST);
+        itemListPanel.refreshCategories();
         itemListPanel.refresh();
     }
 
@@ -194,6 +203,7 @@ public class MainFrame extends JFrame {
             return;
         }
         itemPublishPanel.exitEditMode();
+        itemPublishPanel.refreshCategories();
         contentLayout.show(contentPanel, CONTENT_ITEM_PUBLISH);
     }
 
@@ -220,6 +230,18 @@ public class MainFrame extends JFrame {
         itemPublishPanel.exitEditMode();
         contentLayout.show(contentPanel, CONTENT_ITEM_MANAGE);
         itemManagePanel.refresh();
+    }
+
+    /**
+     * 导航到"我的收藏"面板，并刷新收藏列表。
+     */
+    public void showFavoritePanel() {
+        if (contentLayout == null || favoritePanel == null) {
+            return;
+        }
+        itemPublishPanel.exitEditMode();
+        contentLayout.show(contentPanel, CONTENT_FAVORITES);
+        favoritePanel.refresh();
     }
 
     /**
@@ -283,6 +305,10 @@ public class MainFrame extends JFrame {
         String roleText = user.isAdmin() ? "管理员" : "普通用户";
         userPanel.add(new JLabel("欢迎，" + user.getUsername()
                 + "（" + roleText + "，信用分：" + user.getCreditScore() + "）"));
+        JButton changePasswordButton = new JButton("修改密码");
+        changePasswordButton.addActionListener(e ->
+                new ChangePasswordDialog(this, this).setVisible(true));
+        userPanel.add(changePasswordButton);
         JButton logoutButton = new JButton("退出登录");
         logoutButton.addActionListener(e -> logout());
         userPanel.add(logoutButton);
@@ -306,6 +332,10 @@ public class MainFrame extends JFrame {
         JButton navItemManage = createNavButton("我的物品");
         navItemManage.addActionListener(e -> showItemManage());
         navPanel.add(navItemManage);
+
+        JButton navFavorites = createNavButton("我的收藏");
+        navFavorites.addActionListener(e -> showFavoritePanel());
+        navPanel.add(navFavorites);
 
         JButton navTx = createNavButton("流转记录");
         navTx.addActionListener(e -> showTransactionPanel());
@@ -343,6 +373,9 @@ public class MainFrame extends JFrame {
 
         itemManagePanel = new ItemManagePanel(this);
         contentPanel.add(itemManagePanel, CONTENT_ITEM_MANAGE);
+
+        favoritePanel = new FavoritePanel(this);
+        contentPanel.add(favoritePanel, CONTENT_FAVORITES);
 
         txPanel = new TransactionPanel(this);
         contentPanel.add(txPanel, CONTENT_TX);

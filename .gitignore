@@ -42,3 +42,6 @@ lowcarbon.db
 lowcarbon.db-shm
 lowcarbon.db-wal
 *.log
+
+# 本地存储的物品图片（运行时数据，不提交）
+images/

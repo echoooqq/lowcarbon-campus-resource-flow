@@ -87,6 +87,29 @@ public class ItemService implements ItemStatusSubject {
     public Item publish(Long publisherId, String name, Long categoryId,
                         String description, double price, TradeType tradeType,
                         String tags) {
+        return publish(publisherId, name, categoryId, description, price, tradeType, tags,
+                ItemStatus.ON_SALE);
+    }
+
+    /**
+     * 发布闲置物品（可指定初始状态）。
+     * <p>
+     * 发布者只能选择"在售"或"已下架"作为初始状态（null 默认在售）；
+     * "已预订""已成交"必须由流转流程产生，不允许手动设置。
+     *
+     * @param publisherId   发布者用户 ID
+     * @param name          物品名称（必填，最多 50 字符）
+     * @param categoryId    分类 ID（必填）
+     * @param description   描述（可选，最多 500 字符）
+     * @param price         价格（元）
+     * @param tradeType     交易类型（SELL / DONATE / BORROW）
+     * @param tags          标签（可选，逗号分隔）
+     * @param initialStatus 初始状态（null 默认 ON_SALE；仅允许 ON_SALE / OFF_SHELF）
+     * @return 发布成功后的物品对象（带生成的 itemId）
+     */
+    public Item publish(Long publisherId, String name, Long categoryId,
+                        String description, double price, TradeType tradeType,
+                        String tags, ItemStatus initialStatus) {
         // 1. 校验发布者
         if (publisherId == null) {
             throw new BusinessException("发布者 ID 不能为空");
@@ -132,16 +155,17 @@ public class ItemService implements ItemStatusSubject {
             throw new BusinessException(err);
         }
 
-        // 6. 默认值兜底
+        // 6. 默认值兜底 + 校验用户可选状态
         if (tradeType == null) {
             tradeType = TradeType.SELL;
         }
+        ItemStatus status = normalizeUserSelectableStatus(initialStatus);
 
         // 7. 构造物品对象并持久化
         Item item = new Item(publisherId, name.trim(), categoryId,
                 description == null ? null : description.trim(),
                 price, tradeType);
-        item.setStatus(ItemStatus.ON_SALE);
+        item.setStatus(status);
         item.setPublishTime(System.currentTimeMillis());
         item.setTagsStr(Validator.isBlank(tags) ? null : tags.trim());
 
@@ -174,6 +198,26 @@ public class ItemService implements ItemStatusSubject {
      */
     public void update(Long itemId, Long operatorId, String newName, Long newCategory,
                        String newDesc, double newPrice, String newTags) {
+        update(itemId, operatorId, newName, newCategory, newDesc, newPrice, newTags, null);
+    }
+
+    /**
+     * 修改物品信息（可同时修改物品状态）。
+     * <p>
+     * 状态仅允许改为"在售"或"已下架"；"已预订""已成交"由流转流程产生，不允许手动设置。
+     * newStatus 为 null 表示保持原状态不变。
+     *
+     * @param itemId      物品 ID
+     * @param operatorId  操作者用户 ID（应为发布者）
+     * @param newName     新名称（null 表示不修改）
+     * @param newCategory 新分类 ID（null 表示不修改）
+     * @param newDesc     新描述（null 表示不修改）
+     * @param newPrice    新价格（-1 表示不修改）
+     * @param newTags     新标签（null 表示不修改）
+     * @param newStatus   新状态（null 表示不修改）
+     */
+    public void update(Long itemId, Long operatorId, String newName, Long newCategory,
+                       String newDesc, double newPrice, String newTags, ItemStatus newStatus) {
         if (itemId == null) {
             throw new BusinessException("物品 ID 不能为空");
         }
@@ -228,6 +272,9 @@ public class ItemService implements ItemStatusSubject {
         }
         if (newTags != null) {
             item.setTagsStr(Validator.isBlank(newTags) ? null : newTags.trim());
+        }
+        if (newStatus != null) {
+            item.setStatus(normalizeUserSelectableStatus(newStatus));
         }
 
         // 5. 持久化
@@ -507,6 +554,23 @@ public class ItemService implements ItemStatusSubject {
     }
 
     // ==================== 内部辅助 ====================
+
+    /**
+     * 规整并校验用户可选的物品状态。
+     *
+     * @param status 表单选择的状态
+     * @return 合法状态（null 归一为 ON_SALE）
+     * @throws BusinessException 选择 RESERVED / SOLD 时抛出
+     */
+    private ItemStatus normalizeUserSelectableStatus(ItemStatus status) {
+        if (status == null) {
+            return ItemStatus.ON_SALE;
+        }
+        if (!status.isUserSelectable()) {
+            throw new BusinessException("物品状态只能选择在售或已下架（已预订/已成交由流转流程产生）");
+        }
+        return status;
+    }
 
     /**
      * 获取物品或抛出"不存在"异常。

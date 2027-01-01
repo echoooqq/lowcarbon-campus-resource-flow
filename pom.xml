@@ -34,6 +34,13 @@
             <version>2.0.12</version>
         </dependency>
 
+        <!-- Thumbnailator：图片压缩/缩放（纯 Java，MIT 许可，用于物品图片本地存储） -->
+        <dependency>
+            <groupId>net.coobird</groupId>
+            <artifactId>thumbnailator</artifactId>
+            <version>0.4.20</version>
+        </dependency>
+
         <!-- JUnit 4 -->
         <dependency>
             <groupId>junit</groupId>

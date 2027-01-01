@@ -20,6 +20,7 @@ import com.lowcarbon.factory.ServiceFactory;
 import com.lowcarbon.observer.CreditAdjustObserver;
 import com.lowcarbon.observer.ItemStatusObserver;
 import com.lowcarbon.service.AdminService;
+import com.lowcarbon.service.FavoriteService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.service.ReviewService;
 import com.lowcarbon.service.StatisticsService;
@@ -673,6 +674,100 @@ public class SystemIntegrationTest {
 
         // 清理
         Files.deleteIfExists(tempFile);
+    }
+
+    // =========================================================================
+    // 扩展功能：收藏 / 类别维护 / 用户可选状态
+    // =========================================================================
+
+    /**
+     * FAV-01：买家收藏物品 → 重复收藏被拒 → 我的收藏列表可见 → 取消收藏。
+     */
+    @Test
+    public void testFavorite_EndToEnd() {
+        FavoriteService favoriteService = ServiceFactory.getFavoriteService();
+        User buyer = userService.register("fav_buyer", "pass1234", "pass1234");
+        User seller = userService.register("fav_seller", "pass1234", "pass1234");
+        Long catId = itemService.listAllCategories().get(0).getCategoryId();
+        Item item = itemService.publish(seller.getUserId(), "高数教材", catId,
+                null, 20.0, TradeType.SELL, null);
+
+        assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+
+        favoriteService.addFavorite(buyer.getUserId(), item.getItemId());
+        assertTrue(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+        List<Item> favorites = favoriteService.listFavorites(buyer.getUserId());
+        assertEquals(1, favorites.size());
+        assertEquals(item.getItemId(), favorites.get(0).getItemId());
+        assertEquals(1, favoriteService.countFavorites(buyer.getUserId()));
+
+        BusinessException dup = assertThrows(BusinessException.class,
+                () -> favoriteService.addFavorite(buyer.getUserId(), item.getItemId()));
+        assertTrue(dup.getMessage().contains("已收藏"));
+
+        favoriteService.removeFavorite(buyer.getUserId(), item.getItemId());
+        assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
+        assertTrue(favoriteService.listFavorites(buyer.getUserId()).isEmpty());
+    }
+
+    /**
+     * ADM-CAT-01：管理员新增分类 → 修改分类 → 分类被物品占用时拒绝删除 → 移走物品后删除成功。
+     */
+    @Test
+    public void testAdminCategoryMaintenance_EndToEnd() {
+        User adminRaw = userService.register("admin_cat_test", "pass1234", "pass1234");
+        adminRaw.setRole(UserRole.ADMIN);
+        userDao.update(adminRaw);
+        Long adminId = adminRaw.getUserId();
+
+        Category created = adminService.addCategory(adminId, "运动器材", "球类");
+        assertNotNull(created.getCategoryId());
+        assertTrue(itemService.listAllCategories().stream()
+                .anyMatch(c -> "运动器材".equals(c.getName())));
+
+        adminService.updateCategory(adminId, created.getCategoryId(), "体育用品", "更新描述");
+        assertEquals("体育用品", categoryDao.findById(created.getCategoryId()).getName());
+
+        User seller = userService.register("cat_seller2", "pass1234", "pass1234");
+        Item item = itemService.publish(seller.getUserId(), "篮球", created.getCategoryId(),
+                null, 30.0, TradeType.SELL, null);
+
+        BusinessException inUse = assertThrows(BusinessException.class,
+                () -> adminService.deleteCategory(adminId, created.getCategoryId()));
+        assertTrue(inUse.getMessage().contains("无法删除"));
+
+        Long presetCatId = itemService.listAllCategories().stream()
+                .map(Category::getCategoryId)
+                .filter(id -> !id.equals(created.getCategoryId()))
+                .findFirst()
+                .orElseThrow();
+        itemService.update(item.getItemId(), seller.getUserId(), null, presetCatId, null, -1, null);
+
+        adminService.deleteCategory(adminId, created.getCategoryId());
+        assertNull(categoryDao.findById(created.getCategoryId()));
+    }
+
+    /**
+     * ST-01：发布时用户直接选择"已下架"，编辑时可改回"在售"；"已成交"等流程状态不可手动选择。
+     */
+    @Test
+    public void testUserSelectableStatus_EndToEnd() {
+        User seller = userService.register("status_seller", "pass1234", "pass1234");
+        Long catId = itemService.listAllCategories().get(0).getCategoryId();
+
+        Item hidden = itemService.publish(seller.getUserId(), "暂不上架物品", catId, null, 10.0,
+                TradeType.SELL, null, ItemStatus.OFF_SHELF);
+        assertEquals(ItemStatus.OFF_SHELF, itemService.findById(hidden.getItemId()).getStatus());
+        assertTrue(itemService.listOnSale().isEmpty());
+
+        itemService.update(hidden.getItemId(), seller.getUserId(), null, null, null, -1, null,
+                ItemStatus.ON_SALE);
+        assertEquals(ItemStatus.ON_SALE, itemService.findById(hidden.getItemId()).getStatus());
+        assertEquals(1, itemService.listOnSale().size());
+
+        assertThrows(BusinessException.class,
+                () -> itemService.publish(seller.getUserId(), "非法状态物品", catId, null, 10.0,
+                        TradeType.SELL, null, ItemStatus.SOLD));
     }
 
     // =========================================================================

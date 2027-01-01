@@ -61,6 +61,17 @@ public enum ItemStatus {
     }
 
     /**
+     * 该状态是否允许由发布者在发布 / 编辑表单中直接选择。
+     * <p>
+     * 仅"在售"与"已下架"可由用户自主设置；"已预订""已成交"必须由流转流程产生。
+     *
+     * @return 用户可直接选择返回 true
+     */
+    public boolean isUserSelectable() {
+        return this == ON_SALE || this == OFF_SHELF;
+    }
+
+    /**
      * 根据数据库字符串编码查找枚举实例。
      *
      * @param code 数据库中存储的字符串值
