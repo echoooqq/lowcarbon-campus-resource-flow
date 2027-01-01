@@ -190,6 +190,7 @@ public class MainFrame extends JFrame {
         }
         itemPublishPanel.exitEditMode(); // 离开发布面板时放弃编辑中的未保存状态
         contentLayout.show(contentPanel, CONTENT_ITEM_LIST);
+        itemListPanel.refreshCategories();
         itemListPanel.refresh();
     }
 
@@ -201,6 +202,7 @@ public class MainFrame extends JFrame {
             return;
         }
         itemPublishPanel.exitEditMode();
+        itemPublishPanel.refreshCategories();
         contentLayout.show(contentPanel, CONTENT_ITEM_PUBLISH);
     }
 

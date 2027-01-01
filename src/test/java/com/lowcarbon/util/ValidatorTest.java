@@ -155,6 +155,25 @@ public class ValidatorTest {
         assertNotNull("null 应报错", Validator.validateComment(null));
     }
 
+    // ==================== 分类校验 ====================
+
+    @Test
+    public void testValidateCategoryName() {
+        assertNull("正常名称应通过", Validator.validateCategoryName("教材"));
+        assertNull("50 字符应通过", Validator.validateCategoryName("a".repeat(50)));
+        assertNotNull("null 应报错", Validator.validateCategoryName(null));
+        assertNotNull("空白应报错", Validator.validateCategoryName("   "));
+        assertNotNull("51 字符应报错", Validator.validateCategoryName("a".repeat(51)));
+    }
+
+    @Test
+    public void testValidateCategoryDescription() {
+        assertNull("null 描述允许", Validator.validateCategoryDescription(null));
+        assertNull("空描述允许", Validator.validateCategoryDescription(""));
+        assertNull("200 字符应通过", Validator.validateCategoryDescription("a".repeat(200)));
+        assertNotNull("201 字符应报错", Validator.validateCategoryDescription("a".repeat(201)));
+    }
+
     // ==================== containsDangerousChars ====================
 
     @Test

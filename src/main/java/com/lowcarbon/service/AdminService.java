@@ -1,7 +1,9 @@
 package com.lowcarbon.service;
 
+import com.lowcarbon.dao.CategoryDao;
 import com.lowcarbon.dao.ItemDao;
 import com.lowcarbon.dao.UserDao;
+import com.lowcarbon.entity.Category;
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.ItemStatus;
 import com.lowcarbon.entity.User;
@@ -11,6 +13,7 @@ import com.lowcarbon.exception.DaoException;
 import com.lowcarbon.factory.DaoFactory;
 import com.lowcarbon.factory.ServiceFactory;
 import com.lowcarbon.util.PasswordUtil;
+import com.lowcarbon.util.Validator;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -22,7 +25,8 @@ import java.util.logging.Logger;
 /**
  * 管理员后台业务逻辑层（AdminService）。
  * <p>
- * 覆盖需求：A-01 删除用户、A-02 强制下架、A-03 角色管理、A-04 系统级信用分重置、A-05 一键导出统计。
+ * 覆盖需求：A-01 删除用户、A-02 强制下架、A-03 角色管理、A-04 系统级信用分重置、A-05 一键导出统计、
+ *          A-06 类别维护。
  * <p>
  * 本类是"管理员专用门面 Service"—— 所有公开方法的第一个参数都是 {@code adminId}，
  * 内部先做管理员身份校验，再委托给具体 DAO 或其他 Service。
@@ -43,6 +47,7 @@ public class AdminService {
 
     private final UserDao userDao;
     private final ItemDao itemDao;
+    private final CategoryDao categoryDao;
     private final UserService userService;
     private final ItemService itemService;
     private final StatisticsService statisticsService;
@@ -50,6 +55,7 @@ public class AdminService {
     public AdminService() {
         this.userDao = DaoFactory.getUserDao();
         this.itemDao = DaoFactory.getItemDao();
+        this.categoryDao = DaoFactory.getCategoryDao();
         // 依赖 Service 由 ServiceFactory 负责装配完整依赖链
         this.userService = ServiceFactory.getUserService();
         this.itemService = ServiceFactory.getItemService();
@@ -59,11 +65,12 @@ public class AdminService {
     /**
      * 测试用注入构造器。所有 DAO 和依赖 Service 都通过构造器传入。
      */
-    public AdminService(UserDao userDao, ItemDao itemDao,
+    public AdminService(UserDao userDao, ItemDao itemDao, CategoryDao categoryDao,
                          UserService userService, ItemService itemService,
                          StatisticsService statisticsService) {
         this.userDao = userDao;
         this.itemDao = itemDao;
+        this.categoryDao = categoryDao;
         this.userService = userService;
         this.itemService = itemService;
         this.statisticsService = statisticsService;
@@ -286,7 +293,131 @@ public class AdminService {
         }
     }
 
-    // ==================== 3. 统计与导出（A-05） ====================
+    // ==================== 3. 分类维护（A-06） ====================
+
+    /**
+     * 查询全部分类（管理员维护界面用）。
+     *
+     * @param adminId 管理员 ID
+     * @return 分类列表
+     */
+    public List<Category> listAllCategories(Long adminId) {
+        verifyAdmin(adminId);
+        try {
+            return categoryDao.findAll();
+        } catch (DaoException e) {
+            throw new BusinessException("查询分类列表失败", e);
+        }
+    }
+
+    /**
+     * 新增分类。
+     *
+     * @param adminId     管理员 ID
+     * @param name        分类名称（必填，最多 50 字，不可重名）
+     * @param description 分类描述（可选，最多 200 字）
+     * @return 新增成功后的分类对象（带生成的 categoryId）
+     */
+    public Category addCategory(Long adminId, String name, String description) {
+        verifyAdmin(adminId);
+        String err = Validator.validateCategoryName(name);
+        if (err != null) {
+            throw new BusinessException(err);
+        }
+        err = Validator.validateCategoryDescription(description);
+        if (err != null) {
+            throw new BusinessException(err);
+        }
+        String trimmedName = name.trim();
+        String trimmedDesc = Validator.isBlank(description) ? null : description.trim();
+        try {
+            if (categoryDao.findByName(trimmedName) != null) {
+                throw new BusinessException("分类名称已存在：" + trimmedName);
+            }
+            Category category = new Category(trimmedName, trimmedDesc);
+            Long id = categoryDao.insert(category);
+            LOGGER.log(Level.INFO, "管理员新增分类: adminId={0}, categoryId={1}, name={2}",
+                    new Object[]{adminId, id, trimmedName});
+            return category;
+        } catch (DaoException e) {
+            LOGGER.log(Level.SEVERE, "新增分类失败: name=" + trimmedName, e);
+            throw new BusinessException("新增分类失败，请稍后再试", e);
+        }
+    }
+
+    /**
+     * 修改分类名称与描述。
+     *
+     * @param adminId        管理员 ID
+     * @param categoryId     分类 ID
+     * @param newName        新名称（必填，最多 50 字，不可与其他分类重名）
+     * @param newDescription 新描述（可选，最多 200 字）
+     */
+    public void updateCategory(Long adminId, Long categoryId, String newName, String newDescription) {
+        verifyAdmin(adminId);
+        if (categoryId == null) {
+            throw new BusinessException("分类 ID 不能为空");
+        }
+        String err = Validator.validateCategoryName(newName);
+        if (err != null) {
+            throw new BusinessException(err);
+        }
+        err = Validator.validateCategoryDescription(newDescription);
+        if (err != null) {
+            throw new BusinessException(err);
+        }
+        String trimmedName = newName.trim();
+        String trimmedDesc = Validator.isBlank(newDescription) ? null : newDescription.trim();
+        try {
+            Category category = categoryDao.findById(categoryId);
+            if (category == null) {
+                throw new BusinessException("分类不存在");
+            }
+            Category sameName = categoryDao.findByName(trimmedName);
+            if (sameName != null && !categoryId.equals(sameName.getCategoryId())) {
+                throw new BusinessException("分类名称已存在：" + trimmedName);
+            }
+            category.setName(trimmedName);
+            category.setDescription(trimmedDesc);
+            categoryDao.update(category);
+            LOGGER.log(Level.INFO, "管理员修改分类: adminId={0}, categoryId={1}, name={2}",
+                    new Object[]{adminId, categoryId, trimmedName});
+        } catch (DaoException e) {
+            LOGGER.log(Level.SEVERE, "修改分类失败: categoryId=" + categoryId, e);
+            throw new BusinessException("修改分类失败，请稍后再试", e);
+        }
+    }
+
+    /**
+     * 删除分类。分类下仍有物品时拒绝删除，避免物品失去归属。
+     *
+     * @param adminId    管理员 ID
+     * @param categoryId 分类 ID
+     */
+    public void deleteCategory(Long adminId, Long categoryId) {
+        verifyAdmin(adminId);
+        if (categoryId == null) {
+            throw new BusinessException("分类 ID 不能为空");
+        }
+        try {
+            Category category = categoryDao.findById(categoryId);
+            if (category == null) {
+                throw new BusinessException("分类不存在");
+            }
+            List<Item> items = itemDao.findByCategoryId(categoryId);
+            if (!items.isEmpty()) {
+                throw new BusinessException("该分类下仍有 " + items.size() + " 件物品，无法删除");
+            }
+            categoryDao.delete(categoryId);
+            LOGGER.log(Level.INFO, "管理员删除分类: adminId={0}, categoryId={1}, name={2}",
+                    new Object[]{adminId, categoryId, category.getName()});
+        } catch (DaoException e) {
+            LOGGER.log(Level.SEVERE, "删除分类失败: categoryId=" + categoryId, e);
+            throw new BusinessException("删除分类失败，请稍后再试", e);
+        }
+    }
+
+    // ==================== 4. 统计与导出（A-05） ====================
 
     /** 管理员查看系统总览（直接委托给 StatisticsService）。 */
     public Map<String, Object> overview(Long adminId) {

@@ -31,7 +31,7 @@ import com.lowcarbon.service.UserService;
  *   StatisticsService    ← 5 个 DAO
  *   ReviewService        ← ReviewDao, TransactionDao, ItemDao, UserService
  *   FavoriteService      ← FavoriteDao, UserDao, ItemDao
- *   AdminService         ← UserDao, ItemDao, UserService, ItemService, StatisticsService
+ *   AdminService         ← UserDao, ItemDao, CategoryDao, UserService, ItemService, StatisticsService
  * </pre>
  *
  * @author lowcarbon-team
@@ -88,6 +88,7 @@ public final class ServiceFactory {
             new AdminService(
                     DaoFactory.getUserDao(),
                     DaoFactory.getItemDao(),
+                    DaoFactory.getCategoryDao(),
                     USER_SERVICE,
                     ITEM_SERVICE,
                     STATISTICS_SERVICE

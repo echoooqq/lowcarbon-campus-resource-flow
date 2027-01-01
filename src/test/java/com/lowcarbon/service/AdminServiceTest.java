@@ -2,6 +2,7 @@ package com.lowcarbon.service;
 
 import com.lowcarbon.dao.ItemDao;
 import com.lowcarbon.dao.UserDao;
+import com.lowcarbon.entity.Category;
 import com.lowcarbon.entity.Item;
 import com.lowcarbon.entity.ItemStatus;
 import com.lowcarbon.entity.User;
@@ -36,6 +37,7 @@ public class AdminServiceTest {
 
     private FakeUserDao fakeUserDao;
     private FakeItemDao fakeItemDao;
+    private FakeCategoryDao fakeCategoryDao;
     private FakeUserService fakeUserService;
     private FakeItemService fakeItemService;
     private FakeStatisticsService fakeStatsService;
@@ -43,17 +45,25 @@ public class AdminServiceTest {
     private Long adminId;
     private Long normalUserId;
     private Long itemId;
+    private Long categoryId;
 
     @Before
     public void setUp() {
         fakeUserDao = new FakeUserDao();
         fakeItemDao = new FakeItemDao();
+        fakeCategoryDao = new FakeCategoryDao();
         fakeUserService = new FakeUserService();
         fakeItemService = new FakeItemService();
         fakeStatsService = new FakeStatisticsService();
 
-        service = new AdminService(fakeUserDao, fakeItemDao,
+        service = new AdminService(fakeUserDao, fakeItemDao, fakeCategoryDao,
                 fakeUserService, fakeItemService, fakeStatsService);
+
+        // 预置 2 个分类
+        Category bookCat = new Category("教材", "课本");
+        fakeCategoryDao.insert(bookCat);
+        categoryId = bookCat.getCategoryId();
+        fakeCategoryDao.insert(new Category("数码配件", "配件"));
 
         // 预置 2 个管理员 + 1 个普通用户
         User admin1 = new User("admin1", "h", "s");
@@ -73,8 +83,8 @@ public class AdminServiceTest {
         fakeUserDao.insert(normal);
         normalUserId = normal.getUserId();
 
-        // 预置一个物品
-        Item item = new Item(normalUserId, "书籍", 1L, null, 20.0, null);
+        // 预置一个物品（归属预置分类"教材"）
+        Item item = new Item(normalUserId, "书籍", categoryId, null, 20.0, null);
         item.setStatus(ItemStatus.OFF_SHELF); // 已下架，测试重新上架用
         fakeItemDao.insert(item);
         itemId = item.getItemId();
@@ -321,6 +331,127 @@ public class AdminServiceTest {
         assertEquals(2, service.countAdmins());
     }
 
+    // ==================== 分类维护 ====================
+
+    @Test
+    public void testListAllCategories_Success() {
+        List<Category> list = service.listAllCategories(adminId);
+        assertEquals(2, list.size());
+    }
+
+    @Test
+    public void testListAllCategories_NotAdmin() {
+        assertThrows(BusinessException.class, () -> service.listAllCategories(normalUserId));
+    }
+
+    @Test
+    public void testAddCategory_Success() {
+        Category c = service.addCategory(adminId, "  文具  ", " 笔和本子 ");
+
+        assertEquals("文具", c.getName());
+        assertEquals("笔和本子", c.getDescription());
+        assertNotNull(c.getCategoryId());
+        assertNotNull(fakeCategoryDao.findById(c.getCategoryId()));
+    }
+
+    @Test
+    public void testAddCategory_BlankDescriptionStoredAsNull() {
+        Category c = service.addCategory(adminId, "文具", "   ");
+        assertNull(c.getDescription());
+    }
+
+    @Test
+    public void testAddCategory_DuplicateNameRejected() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.addCategory(adminId, "教材", null));
+        assertTrue(ex.getMessage().contains("已存在"));
+    }
+
+    @Test
+    public void testAddCategory_BlankNameRejected() {
+        assertThrows(BusinessException.class, () -> service.addCategory(adminId, "   ", null));
+    }
+
+    @Test
+    public void testAddCategory_TooLongNameRejected() {
+        assertThrows(BusinessException.class,
+                () -> service.addCategory(adminId, "a".repeat(51), null));
+    }
+
+    @Test
+    public void testAddCategory_TooLongDescriptionRejected() {
+        assertThrows(BusinessException.class,
+                () -> service.addCategory(adminId, "新分类", "a".repeat(201)));
+    }
+
+    @Test
+    public void testAddCategory_NotAdmin() {
+        assertThrows(BusinessException.class,
+                () -> service.addCategory(normalUserId, "新分类", null));
+    }
+
+    @Test
+    public void testUpdateCategory_Success() {
+        service.updateCategory(adminId, categoryId, "教材类", "新描述");
+
+        Category updated = fakeCategoryDao.findById(categoryId);
+        assertEquals("教材类", updated.getName());
+        assertEquals("新描述", updated.getDescription());
+    }
+
+    @Test
+    public void testUpdateCategory_SameNameAllowed() {
+        service.updateCategory(adminId, categoryId, "教材", "仅改描述");
+
+        assertEquals("仅改描述", fakeCategoryDao.findById(categoryId).getDescription());
+    }
+
+    @Test
+    public void testUpdateCategory_DuplicateOtherNameRejected() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.updateCategory(adminId, categoryId, "数码配件", null));
+        assertTrue(ex.getMessage().contains("已存在"));
+    }
+
+    @Test
+    public void testUpdateCategory_NotFound() {
+        assertThrows(BusinessException.class,
+                () -> service.updateCategory(adminId, 99999L, "新名称", null));
+    }
+
+    @Test
+    public void testUpdateCategory_NotAdmin() {
+        assertThrows(BusinessException.class,
+                () -> service.updateCategory(normalUserId, categoryId, "新名称", null));
+    }
+
+    @Test
+    public void testDeleteCategory_Success() {
+        Category c = service.addCategory(adminId, "临时分类", null);
+
+        service.deleteCategory(adminId, c.getCategoryId());
+
+        assertNull(fakeCategoryDao.findById(c.getCategoryId()));
+    }
+
+    @Test
+    public void testDeleteCategory_InUseRejected() {
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.deleteCategory(adminId, categoryId));
+        assertTrue(ex.getMessage().contains("无法删除"));
+        assertNotNull(fakeCategoryDao.findById(categoryId));
+    }
+
+    @Test
+    public void testDeleteCategory_NotFound() {
+        assertThrows(BusinessException.class, () -> service.deleteCategory(adminId, 99999L));
+    }
+
+    @Test
+    public void testDeleteCategory_NotAdmin() {
+        assertThrows(BusinessException.class, () -> service.deleteCategory(normalUserId, categoryId));
+    }
+
     // ==================== 依赖 Fake ====================
 
     private static class FakeUserDao implements UserDao {
@@ -341,7 +472,13 @@ public class AdminServiceTest {
         @Override public Item findById(Long id) { return id == null ? null : store.get(id); }
         @Override public List<Item> findAll() { return new ArrayList<>(store.values()); }
         @Override public List<Item> findByPublisherId(Long pid) { return new ArrayList<>(); }
-        @Override public List<Item> findByCategoryId(Long cid) { return new ArrayList<>(); }
+        @Override public List<Item> findByCategoryId(Long cid) {
+            List<Item> r = new ArrayList<>();
+            for (Item i : store.values()) {
+                if (cid != null && cid.equals(i.getCategoryId())) r.add(i);
+            }
+            return r;
+        }
         @Override public List<Item> findByStatus(ItemStatus s) { return new ArrayList<>(); }
         @Override public List<Item> findByKeyword(String kw) { return new ArrayList<>(); }
         @Override public Long insert(Item i) { Long id = nextId++; i.setItemId(id); store.put(id, i); return id; }
@@ -389,15 +526,21 @@ public class AdminServiceTest {
     }
 
     private static class FakeCategoryDao implements com.lowcarbon.dao.CategoryDao {
-        final Map<Long, com.lowcarbon.entity.Category> store = new HashMap<>();
+        final Map<Long, Category> store = new HashMap<>();
         private long nextId = 1;
-        @Override public com.lowcarbon.entity.Category findById(Long id) { return null; }
-        @Override public com.lowcarbon.entity.Category findByName(String n) { return null; }
-        @Override public List<com.lowcarbon.entity.Category> findAll() { return new ArrayList<>(); }
-        @Override public Long insert(com.lowcarbon.entity.Category c) { Long id = nextId++; c.setCategoryId(id); store.put(id, c); return id; }
-        @Override public void update(com.lowcarbon.entity.Category c) { }
-        @Override public void delete(Long id) { }
-        @Override public int count() { return 0; }
+        @Override public Category findById(Long id) { return id == null ? null : store.get(id); }
+        @Override public Category findByName(String n) {
+            if (n == null) return null;
+            for (Category c : store.values()) {
+                if (n.equals(c.getName())) return c;
+            }
+            return null;
+        }
+        @Override public List<Category> findAll() { return new ArrayList<>(store.values()); }
+        @Override public Long insert(Category c) { Long id = nextId++; c.setCategoryId(id); store.put(id, c); return id; }
+        @Override public void update(Category c) { if (c.getCategoryId() != null) store.put(c.getCategoryId(), c); }
+        @Override public void delete(Long id) { store.remove(id); }
+        @Override public int count() { return store.size(); }
     }
 
     /** Fake StatisticsService：只实现 overview 和 exportAll。 */

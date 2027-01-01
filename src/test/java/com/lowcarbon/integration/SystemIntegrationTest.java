@@ -677,7 +677,7 @@ public class SystemIntegrationTest {
     }
 
     // =========================================================================
-    // 扩展功能：收藏 / 用户可选状态
+    // 扩展功能：收藏 / 类别维护 / 用户可选状态
     // =========================================================================
 
     /**
@@ -708,6 +708,43 @@ public class SystemIntegrationTest {
         favoriteService.removeFavorite(buyer.getUserId(), item.getItemId());
         assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
         assertTrue(favoriteService.listFavorites(buyer.getUserId()).isEmpty());
+    }
+
+    /**
+     * ADM-CAT-01：管理员新增分类 → 修改分类 → 分类被物品占用时拒绝删除 → 移走物品后删除成功。
+     */
+    @Test
+    public void testAdminCategoryMaintenance_EndToEnd() {
+        User adminRaw = userService.register("admin_cat_test", "pass1234", "pass1234");
+        adminRaw.setRole(UserRole.ADMIN);
+        userDao.update(adminRaw);
+        Long adminId = adminRaw.getUserId();
+
+        Category created = adminService.addCategory(adminId, "运动器材", "球类");
+        assertNotNull(created.getCategoryId());
+        assertTrue(itemService.listAllCategories().stream()
+                .anyMatch(c -> "运动器材".equals(c.getName())));
+
+        adminService.updateCategory(adminId, created.getCategoryId(), "体育用品", "更新描述");
+        assertEquals("体育用品", categoryDao.findById(created.getCategoryId()).getName());
+
+        User seller = userService.register("cat_seller2", "pass1234", "pass1234");
+        Item item = itemService.publish(seller.getUserId(), "篮球", created.getCategoryId(),
+                null, 30.0, TradeType.SELL, null);
+
+        BusinessException inUse = assertThrows(BusinessException.class,
+                () -> adminService.deleteCategory(adminId, created.getCategoryId()));
+        assertTrue(inUse.getMessage().contains("无法删除"));
+
+        Long presetCatId = itemService.listAllCategories().stream()
+                .map(Category::getCategoryId)
+                .filter(id -> !id.equals(created.getCategoryId()))
+                .findFirst()
+                .orElseThrow();
+        itemService.update(item.getItemId(), seller.getUserId(), null, presetCatId, null, -1, null);
+
+        adminService.deleteCategory(adminId, created.getCategoryId());
+        assertNull(categoryDao.findById(created.getCategoryId()));
     }
 
     /**

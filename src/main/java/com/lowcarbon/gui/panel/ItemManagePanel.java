@@ -123,6 +123,7 @@ public class ItemManagePanel extends JPanel {
         if (currentUser == null) {
             return;
         }
+        categoryCache = null; // 重新加载分类缓存，避免管理员改名/新增后显示过期
         refreshButton.setEnabled(false);
         new SwingWorker<List<Item>, Void>() {
             @Override

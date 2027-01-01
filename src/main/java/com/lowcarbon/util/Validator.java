@@ -37,6 +37,12 @@ public final class Validator {
     /** 评论内容最大长度。 */
     public static final int MAX_COMMENT_LENGTH = 300;
 
+    /** 分类名称最大长度。 */
+    public static final int MAX_CATEGORY_NAME_LENGTH = 50;
+
+    /** 分类描述最大长度。 */
+    public static final int MAX_CATEGORY_DESC_LENGTH = 200;
+
     /** 信用分最低值。 */
     public static final int MIN_CREDIT_SCORE = 0;
 
@@ -233,6 +239,37 @@ public final class Validator {
         }
         if (comment.length() > MAX_COMMENT_LENGTH) {
             return "评论最多 " + MAX_COMMENT_LENGTH + " 个字符";
+        }
+        return null;
+    }
+
+    // ==================== 分类校验 ====================
+
+    /**
+     * 校验分类名称。
+     *
+     * @param name 分类名称
+     * @return 错误信息；校验通过返回 {@code null}
+     */
+    public static String validateCategoryName(String name) {
+        if (isBlank(name)) {
+            return "分类名称不能为空";
+        }
+        if (name.trim().length() > MAX_CATEGORY_NAME_LENGTH) {
+            return "分类名称最多 " + MAX_CATEGORY_NAME_LENGTH + " 个字符";
+        }
+        return null;
+    }
+
+    /**
+     * 校验分类描述。
+     *
+     * @param description 分类描述
+     * @return 错误信息；校验通过返回 {@code null}
+     */
+    public static String validateCategoryDescription(String description) {
+        if (description != null && description.trim().length() > MAX_CATEGORY_DESC_LENGTH) {
+            return "分类描述最多 " + MAX_CATEGORY_DESC_LENGTH + " 个字符";
         }
         return null;
     }
