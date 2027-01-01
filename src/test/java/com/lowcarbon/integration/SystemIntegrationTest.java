@@ -677,7 +677,7 @@ public class SystemIntegrationTest {
     }
 
     // =========================================================================
-    // 扩展功能：收藏
+    // 扩展功能：收藏 / 用户可选状态
     // =========================================================================
 
     /**
@@ -708,6 +708,29 @@ public class SystemIntegrationTest {
         favoriteService.removeFavorite(buyer.getUserId(), item.getItemId());
         assertFalse(favoriteService.isFavorited(buyer.getUserId(), item.getItemId()));
         assertTrue(favoriteService.listFavorites(buyer.getUserId()).isEmpty());
+    }
+
+    /**
+     * ST-01：发布时用户直接选择"已下架"，编辑时可改回"在售"；"已成交"等流程状态不可手动选择。
+     */
+    @Test
+    public void testUserSelectableStatus_EndToEnd() {
+        User seller = userService.register("status_seller", "pass1234", "pass1234");
+        Long catId = itemService.listAllCategories().get(0).getCategoryId();
+
+        Item hidden = itemService.publish(seller.getUserId(), "暂不上架物品", catId, null, 10.0,
+                TradeType.SELL, null, ItemStatus.OFF_SHELF);
+        assertEquals(ItemStatus.OFF_SHELF, itemService.findById(hidden.getItemId()).getStatus());
+        assertTrue(itemService.listOnSale().isEmpty());
+
+        itemService.update(hidden.getItemId(), seller.getUserId(), null, null, null, -1, null,
+                ItemStatus.ON_SALE);
+        assertEquals(ItemStatus.ON_SALE, itemService.findById(hidden.getItemId()).getStatus());
+        assertEquals(1, itemService.listOnSale().size());
+
+        assertThrows(BusinessException.class,
+                () -> itemService.publish(seller.getUserId(), "非法状态物品", catId, null, 10.0,
+                        TradeType.SELL, null, ItemStatus.SOLD));
     }
 
     // =========================================================================

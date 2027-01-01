@@ -26,9 +26,8 @@ import javax.swing.SwingWorker;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -43,6 +42,7 @@ import java.util.logging.Logger;
  *       底部按钮显示"保存修改"，仅允许修改未成交/未下架的物品。</li>
  * </ul>
  * <p>
+ * 物品状态由用户直接选择（在售 / 已下架）；已预订 / 已成交由流转流程产生，不在此处选择。
  * 说明：Service 层通过 {@code operatorId} 严格校验权限，GUI 层不做越权假设。
  *
  * @author lowcarbon-team
@@ -60,6 +60,7 @@ public class ItemPublishPanel extends JPanel {
     private final JComboBox<Category> categoryCombo;
     private final JTextField priceField;
     private final JComboBox<TradeType> tradeTypeCombo;
+    private final JComboBox<ItemStatus> statusCombo;
     private final JTextField tagsField;
     private final JTextArea descArea;
 
@@ -98,6 +99,7 @@ public class ItemPublishPanel extends JPanel {
         categoryCombo = createCategoryCombo(formPanel);
         priceField = createRow(formPanel, "价格（元，0 表示免费）");
         tradeTypeCombo = createTradeTypeCombo(formPanel);
+        statusCombo = createStatusCombo(formPanel);
         tagsField = createRow(formPanel, "标签（逗号分隔，可选）");
 
         // 描述：多行
@@ -150,6 +152,7 @@ public class ItemPublishPanel extends JPanel {
         selectCategory(item.getCategoryId());
         priceField.setText(String.format("%.2f", item.getPrice()));
         tradeTypeCombo.setSelectedItem(item.getTradeType() == null ? TradeType.SELL : item.getTradeType());
+        statusCombo.setSelectedItem(item.getStatus() == null ? ItemStatus.ON_SALE : item.getStatus());
         tagsField.setText(item.getTagsStr() == null ? "" : item.getTagsStr());
         descArea.setText(item.getDescription() == null ? "" : item.getDescription());
         descArea.setCaretPosition(0);
@@ -200,6 +203,10 @@ public class ItemPublishPanel extends JPanel {
         TradeType picked = (TradeType) tradeTypeCombo.getSelectedItem();
         tradeType = (picked == null) ? TradeType.SELL : picked;
 
+        final ItemStatus status;
+        ItemStatus pickedStatus = (ItemStatus) statusCombo.getSelectedItem();
+        status = (pickedStatus == null) ? ItemStatus.ON_SALE : pickedStatus;
+
         final String tags;
         String tagsRaw = tagsField.getText().trim();
         tags = tagsRaw.isEmpty() ? null : tagsRaw;
@@ -224,10 +231,10 @@ public class ItemPublishPanel extends JPanel {
             protected Void doInBackground() {
                 if (finalIsEdit) {
                     itemService.update(editingItem.getItemId(), currentUser.getUserId(),
-                            name, categoryId, description, price, tags);
+                            name, categoryId, description, price, tags, status);
                 } else {
                     itemService.publish(currentUser.getUserId(), name, categoryId,
-                            description, price, tradeType, tags);
+                            description, price, tradeType, tags, status);
                 }
                 return null;
             }
@@ -305,6 +312,31 @@ public class ItemPublishPanel extends JPanel {
         return combo;
     }
 
+    private JComboBox<ItemStatus> createStatusCombo(JPanel container) {
+        JLabel label = new JLabel("物品状态 *");
+        label.setAlignmentX(LEFT_ALIGNMENT);
+        ItemStatus[] selectable = Arrays.stream(ItemStatus.values())
+                .filter(ItemStatus::isUserSelectable)
+                .toArray(ItemStatus[]::new);
+        JComboBox<ItemStatus> combo = new JComboBox<>(selectable);
+        combo.setRenderer((list, value, index, isSelected, cellHasFocus) ->
+                new JLabel(value == null ? "" : value.getLabel()));
+        combo.setSelectedItem(ItemStatus.ON_SALE);
+        combo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+        label.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        container.add(label);
+        container.add(combo);
+        container.add(Box.createVerticalStrut(4));
+        return combo;
+    }
+
+    /**
+     * 重新加载分类下拉框（管理员维护分类后，进入发布面板时调用）。
+     */
+    public void refreshCategories() {
+        loadCategories();
+    }
+
     /**
      * 异步加载分类下拉框。
      */
@@ -357,6 +389,7 @@ public class ItemPublishPanel extends JPanel {
             categoryCombo.setSelectedIndex(0);
         }
         tradeTypeCombo.setSelectedItem(TradeType.SELL);
+        statusCombo.setSelectedItem(ItemStatus.ON_SALE);
         exitEditMode();
     }
 

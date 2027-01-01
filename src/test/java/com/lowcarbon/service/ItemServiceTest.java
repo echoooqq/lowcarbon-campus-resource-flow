@@ -132,6 +132,37 @@ public class ItemServiceTest {
                 () -> service.publish(null, "n", categoryId, null, 0, TradeType.SELL, null));
     }
 
+    @Test
+    public void testPublish_WithOffShelfStatus() {
+        Item item = service.publish(normalUserId, "暂不上架", categoryId, null, 10.0,
+                TradeType.SELL, null, ItemStatus.OFF_SHELF);
+
+        assertEquals(ItemStatus.OFF_SHELF, item.getStatus());
+        assertEquals(ItemStatus.OFF_SHELF, fakeItemDao.findById(item.getItemId()).getStatus());
+    }
+
+    @Test
+    public void testPublish_WithNullStatus_DefaultsToOnSale() {
+        Item item = service.publish(normalUserId, "默认在售", categoryId, null, 10.0,
+                TradeType.SELL, null, null);
+
+        assertEquals(ItemStatus.ON_SALE, item.getStatus());
+    }
+
+    @Test
+    public void testPublish_WithReservedStatus_Rejected() {
+        assertThrows(BusinessException.class,
+                () -> service.publish(normalUserId, "非法状态", categoryId, null, 10.0,
+                        TradeType.SELL, null, ItemStatus.RESERVED));
+    }
+
+    @Test
+    public void testPublish_WithSoldStatus_Rejected() {
+        assertThrows(BusinessException.class,
+                () -> service.publish(normalUserId, "非法状态", categoryId, null, 10.0,
+                        TradeType.SELL, null, ItemStatus.SOLD));
+    }
+
     // ==================== 修改（I-02） ====================
 
     @Test
@@ -188,6 +219,59 @@ public class ItemServiceTest {
 
         assertThrows(BusinessException.class,
                 () -> service.update(itemId, normalUserId, "新名称", null, null, -1, null));
+    }
+
+    @Test
+    public void testUpdate_StatusChangedToOffShelf() {
+        Item item = publishItem("可切换状态");
+        Long itemId = item.getItemId();
+
+        service.update(itemId, normalUserId, null, null, null, -1, null, ItemStatus.OFF_SHELF);
+
+        assertEquals(ItemStatus.OFF_SHELF, fakeItemDao.findById(itemId).getStatus());
+    }
+
+    @Test
+    public void testUpdate_StatusBackToOnSale() {
+        Item item = service.publish(normalUserId, "重新上架", categoryId, null, 10.0,
+                TradeType.SELL, null, ItemStatus.OFF_SHELF);
+        Long itemId = item.getItemId();
+
+        service.update(itemId, normalUserId, null, null, null, -1, null, ItemStatus.ON_SALE);
+
+        assertEquals(ItemStatus.ON_SALE, fakeItemDao.findById(itemId).getStatus());
+    }
+
+    @Test
+    public void testUpdate_ReservedStatusRejected() {
+        Item item = publishItem("非法状态");
+        Long itemId = item.getItemId();
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.update(itemId, normalUserId, null, null, null, -1, null,
+                        ItemStatus.RESERVED));
+        assertTrue(ex.getMessage().contains("只能选择在售或已下架"));
+        assertEquals(ItemStatus.ON_SALE, fakeItemDao.findById(itemId).getStatus());
+    }
+
+    @Test
+    public void testUpdate_SoldStatusRejected() {
+        Item item = publishItem("非法状态");
+        Long itemId = item.getItemId();
+
+        assertThrows(BusinessException.class,
+                () -> service.update(itemId, normalUserId, null, null, null, -1, null,
+                        ItemStatus.SOLD));
+    }
+
+    @Test
+    public void testUpdate_NullStatusKeepsOriginal() {
+        Item item = publishItem("保持状态");
+        Long itemId = item.getItemId();
+
+        service.update(itemId, normalUserId, "改名", null, null, -1, null);
+
+        assertEquals(ItemStatus.ON_SALE, fakeItemDao.findById(itemId).getStatus());
     }
 
     @Test
