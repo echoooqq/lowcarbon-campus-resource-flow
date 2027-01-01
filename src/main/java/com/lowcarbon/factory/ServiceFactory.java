@@ -2,6 +2,7 @@ package com.lowcarbon.factory;
 
 import com.lowcarbon.service.AdminService;
 import com.lowcarbon.service.FavoriteService;
+import com.lowcarbon.service.ImageStorageService;
 import com.lowcarbon.service.ItemService;
 import com.lowcarbon.service.ReviewService;
 import com.lowcarbon.service.StatisticsService;
@@ -31,6 +32,7 @@ import com.lowcarbon.service.UserService;
  *   StatisticsService    ← 5 个 DAO
  *   ReviewService        ← ReviewDao, TransactionDao, ItemDao, UserService
  *   FavoriteService      ← FavoriteDao, UserDao, ItemDao
+ *   ImageStorageService  ← ItemImageDao, ItemDao（图片文件存本地目录）
  *   AdminService         ← UserDao, ItemDao, CategoryDao, UserService, ItemService, StatisticsService
  * </pre>
  *
@@ -84,6 +86,12 @@ public final class ServiceFactory {
                     DaoFactory.getItemDao()
             );
 
+    private static final ImageStorageService IMAGE_STORAGE_SERVICE =
+            new ImageStorageService(
+                    DaoFactory.getItemImageDao(),
+                    DaoFactory.getItemDao()
+            );
+
     private static final AdminService ADMIN_SERVICE =
             new AdminService(
                     DaoFactory.getUserDao(),
@@ -133,5 +141,10 @@ public final class ServiceFactory {
     /** 获取收藏 Service（全局单例）。 */
     public static FavoriteService getFavoriteService() {
         return FAVORITE_SERVICE;
+    }
+
+    /** 获取物品图片存储 Service（全局单例）。 */
+    public static ImageStorageService getImageStorageService() {
+        return IMAGE_STORAGE_SERVICE;
     }
 }

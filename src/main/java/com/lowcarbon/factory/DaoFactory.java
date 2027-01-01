@@ -3,12 +3,14 @@ package com.lowcarbon.factory;
 import com.lowcarbon.dao.CategoryDao;
 import com.lowcarbon.dao.FavoriteDao;
 import com.lowcarbon.dao.ItemDao;
+import com.lowcarbon.dao.ItemImageDao;
 import com.lowcarbon.dao.ReviewDao;
 import com.lowcarbon.dao.TransactionDao;
 import com.lowcarbon.dao.UserDao;
 import com.lowcarbon.dao.impl.CategoryDaoImpl;
 import com.lowcarbon.dao.impl.FavoriteDaoImpl;
 import com.lowcarbon.dao.impl.ItemDaoImpl;
+import com.lowcarbon.dao.impl.ItemImageDaoImpl;
 import com.lowcarbon.dao.impl.ReviewDaoImpl;
 import com.lowcarbon.dao.impl.TransactionDaoImpl;
 import com.lowcarbon.dao.impl.UserDaoImpl;
@@ -85,5 +87,14 @@ public final class DaoFactory {
      */
     public static FavoriteDao getFavoriteDao() {
         return new FavoriteDaoImpl();
+    }
+
+    /**
+     * 创建物品图片 DAO。
+     *
+     * @return ItemImageDao 接口引用
+     */
+    public static ItemImageDao getItemImageDao() {
+        return new ItemImageDaoImpl();
     }
 }
