@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.lowcarbon.service.ImageStorageServiceTest" time="0.567" tests="18" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/test-classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/xerial/sqlite-jdbc/3.45.1.0/sqlite-jdbc-3.45.1.0.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-simple/2.0.12/slf4j-simple-2.0.12.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/junit/junit/4.13.2/junit-4.13.2.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Etc/UTC"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/.archive/tools/jdk-21.0.13.1+2/lib"/>
+    <property name="sun.java.command" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire/surefirebooter-20270102113145172_3.jar /root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire 2027-01-02T11-31-45_112-jvmRun1 surefire-20270102113145172_1tmp surefire_0-20270102113145172_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/test-classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/xerial/sqlite-jdbc/3.45.1.0/sqlite-jdbc-3.45.1.0.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-simple/2.0.12/slf4j-simple-2.0.12.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/junit/junit/4.13.2/junit-4.13.2.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/root"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/root/operating_system/lowcarbon-campus-resource-flow-main/.archive/tools/jdk-21.0.13.1+2"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="surefire.real.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire/surefirebooter-20270102113145172_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.1+2-LTS"/>
+    <property name="user.name" value="root"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="5.15.0-198-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.13.1+2"/>
+    <property name="localRepository" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.1"/>
+    <property name="user.dir" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.13.1+2-LTS"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="maven.repo.local" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="lowcarbon.db.path" value="lowcarbon_unit_test.db"/>
+  </properties>
+  <testcase name="testSave_FakeImageRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.02"/>
+  <testcase name="testDelete_NoImageRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.0"/>
+  <testcase name="testDelete_Success" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.125">
+    <system-err><![CDATA[Jan 02, 2027 11:32:20 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=cb32b628af294e6eadf098f0bd3ed0a2.jpg, sizeBytes=19,867
+Jan 02, 2027 11:32:20 AM com.lowcarbon.service.ImageStorageService deleteItemImage
+INFO: 物品图片删除成功: itemId=1, file=cb32b628af294e6eadf098f0bd3ed0a2.jpg
+]]></system-err>
+  </testcase>
+  <testcase name="testSaveJpg_CompressedToMaxDimension" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.128">
+    <system-err><![CDATA[Jan 02, 2027 11:32:20 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=95b5a8d90a3a443585ff9a68e09ba712.jpg, sizeBytes=8,380
+]]></system-err>
+  </testcase>
+  <testcase name="testSave_ItemNotExist" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.001"/>
+  <testcase name="testFindByItemId_NoImage" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.0"/>
+  <testcase name="testSave_EmptyFileRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.0"/>
+  <testcase name="testDelete_NotOwnerRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.047">
+    <system-err><![CDATA[Jan 02, 2027 11:32:20 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=26ed09e2630343dfa63b16106a51fd84.jpg, sizeBytes=19,867
+]]></system-err>
+  </testcase>
+  <testcase name="testSave_NullArgs" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.001"/>
+  <testcase name="testDefaultConstructor_ReadsSystemProperty" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.036">
+    <system-err><![CDATA[Jan 02, 2027 11:32:20 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=2, file=212d52b963d84f2da0ad32d1c5849d2a.jpg, sizeBytes=15,184
+]]></system-err>
+  </testcase>
+  <testcase name="testSave_NotOwnerRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.001"/>
+  <testcase name="testSavePng_KeepsPngFormat" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.082">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=1f48974db336458dbb33bf1f585d70bc.png, sizeBytes=5,453
+]]></system-err>
+  </testcase>
+  <testcase name="testSave_TooLargeRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.006"/>
+  <testcase name="testSave_MissingSourceFileRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.001"/>
+  <testcase name="testSave_ReplaceDeletesOldFile" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.069">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=e26d5b59ad7c439895ab6b05d73cf26f.jpg, sizeBytes=9,621
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=c6dceed65b444944bb485f3501ed02cb.jpg, sizeBytes=9,621
+]]></system-err>
+  </testcase>
+  <testcase name="testDelete_ItemNotExist" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.0"/>
+  <testcase name="testResolveImageFile_MissingFileReturnsNull" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.047">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ImageStorageService saveItemImage
+INFO: 物品图片保存成功: itemId=1, file=6b16e657e0524ec488dc03f601eb7d39.jpg, sizeBytes=19,867
+]]></system-err>
+  </testcase>
+  <testcase name="testSave_UnsupportedExtensionRejected" classname="com.lowcarbon.service.ImageStorageServiceTest" time="0.001"/>
+</testsuite>

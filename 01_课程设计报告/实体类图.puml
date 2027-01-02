@@ -1,0 +1,105 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #577364
+skinparam classBackgroundColor #F4F8F4
+skinparam classBorderColor #527662
+skinparam packageBackgroundColor #FAFBF8
+skinparam linetype ortho
+title 核心实体类与关联
+class User <<entity>> {
+  - userId: Long
+  - username: String
+  - passwordHash: String
+  - salt: String
+  - role: UserRole
+  - creditScore: int
+  - createTime: long
+}
+class Item <<entity>> {
+  - itemId: Long
+  - publisherId: Long
+  - name: String
+  - categoryId: Long
+  - description: String
+  - price: double
+  - tradeType: TradeType
+  - status: ItemStatus
+  - tagsStr: String
+  - publishTime: long
+}
+class Category <<entity>> {
+  - categoryId: Long
+  - name: String
+  - description: String
+}
+class Transaction <<entity>> {
+  - recordId: Long
+  - itemId: Long
+  - initiatorId: Long
+  - status: TransactionStatus
+  - createTime: long
+  - completeTime: Long
+  - remark: String
+}
+class Review <<entity>> {
+  - reviewId: Long
+  - recordId: Long
+  - reviewerId: Long
+  - revieweeId: Long
+  - rating: int
+  - comment: String
+  - createTime: long
+}
+class Favorite <<entity>> {
+  - favoriteId: Long
+  - userId: Long
+  - itemId: Long
+  - createTime: long
+}
+class ItemImage <<entity>> {
+  - imageId: Long
+  - itemId: Long
+  - filePath: String
+  - originalName: String
+  - sizeBytes: long
+  - createTime: long
+}
+enum UserRole {
+  USER
+  ADMIN
+}
+enum TradeType {
+  SELL
+  DONATE
+  BORROW
+}
+enum ItemStatus {
+  ON_SALE
+  RESERVED
+  SOLD
+  OFF_SHELF
+}
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+User "1" -- "0..*" Item : 发布
+Category "1" -- "0..*" Item : 分类
+User "1" -- "0..*" Transaction : 发起
+Item "1" -- "0..*" Transaction : 流转历史
+Transaction "1" -- "0..2" Review : 双向评价
+User "1" -- "0..*" Review : 评价人 / 被评价人
+User "1" -- "0..*" Favorite : 收藏
+Item "1" -- "0..*" Favorite : 被收藏
+Item "1" -- "0..1" ItemImage : 图片记录
+User ..> UserRole
+Item ..> TradeType
+Item ..> ItemStatus
+Transaction ..> TransactionStatus
+@enduml

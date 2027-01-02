@@ -1,0 +1,17 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Jan 02, 2027 11:34:07 AM com.lowcarbon.config.DatabaseManager <clinit>
+INFO: SQLite JDBC 驱动加载成功
+Jan 02, 2027 11:34:07 AM com.lowcarbon.config.DatabaseManager resolveDbPath
+INFO: 数据库文件位置: /root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/jar-startup-sxphlx4v/lowcarbon.db
+Jan 02, 2027 11:34:07 AM com.lowcarbon.config.DatabaseManager initializeDatabase
+INFO: 首次运行，创建数据库: /root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/jar-startup-sxphlx4v/lowcarbon.db
+Jan 02, 2027 11:34:07 AM com.lowcarbon.config.DatabaseManager loadSchemaStatements
+INFO: 从 classpath 加载 schema.sql
+Jan 02, 2027 11:34:08 AM com.lowcarbon.config.DatabaseManager initializeDatabase
+INFO: 数据库初始化完成。表结构已就绪。
+Jan 02, 2027 11:34:08 AM com.lowcarbon.Main main
+INFO: 数据库就绪: /root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/jar-startup-sxphlx4v/lowcarbon.db
+Jan 02, 2027 11:34:08 AM com.lowcarbon.Main lambda$main$0
+INFO: 主窗口启动完成

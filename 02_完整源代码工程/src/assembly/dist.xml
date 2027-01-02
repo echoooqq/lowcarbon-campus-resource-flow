@@ -1,0 +1,23 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+    <id>dist</id>
+    <formats><format>dir</format><format>zip</format></formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+    <files>
+        <file>
+            <source>${project.build.directory}/lowcarbon-system-jar-with-dependencies.jar</source>
+            <outputDirectory>/</outputDirectory>
+            <destName>lowcarbon-system.jar</destName>
+        </file>
+        <file><source>schema.sql</source><outputDirectory>/</outputDirectory></file>
+        <file><source>run.bat</source><outputDirectory>/</outputDirectory></file>
+        <file><source>run.ps1</source><outputDirectory>/</outputDirectory></file>
+        <file><source>run.sh</source><outputDirectory>/</outputDirectory><fileMode>0755</fileMode></file>
+        <file>
+            <source>docs/部署使用说明书.md</source>
+            <outputDirectory>/</outputDirectory>
+            <destName>使用说明.md</destName>
+        </file>
+    </files>
+</assembly>

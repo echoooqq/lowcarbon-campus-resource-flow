@@ -1,0 +1,244 @@
+src/main/java/com/lowcarbon/gui/panel/RegisterPanel.java:33: warning: [serial] serializable class RegisterPanel has no definition of serialVersionUID
+public class RegisterPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/RegisterPanel.java:38: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final UserService userService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/RegisterPanel.java:54: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        JPanel form = com.lowcarbon.gui.ui.AuthLayout.build(this, "加入低碳校园", "创建账号，从第一件闲置开始");
+                                                            ^
+src/main/java/com/lowcarbon/gui/MainFrame.java:50: warning: [serial] serializable class MainFrame has no definition of serialVersionUID
+public class MainFrame extends JFrame {
+       ^
+src/main/java/com/lowcarbon/gui/MainFrame.java:117: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private User currentUser;
+                 ^
+src/main/java/com/lowcarbon/gui/MainFrame.java:118: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final java.util.Map<String, JButton> navigation = new java.util.LinkedHashMap<>();
+                                                 ^
+src/main/java/com/lowcarbon/gui/MainFrame.java:136: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        loginPanel = new LoginPanel(this);
+                                    ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:29: warning: [serial] serializable class ItemListPanel has no definition of serialVersionUID
+public class ItemListPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:33: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService = new ItemService();
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:34: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final UserService userService = new UserService();
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:35: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final FavoriteService favoriteService = new FavoriteService();
+                                  ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:36: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ImageStorageService imageService = new ImageStorageService();
+                                      ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:51: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final List<JButton> categoryButtons = new ArrayList<>();
+                                ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:52: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private List<Item> currentItems = List.of();
+                       ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:53: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private Map<Long, User> publishers = Map.of();
+                            ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:54: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private Map<Long, String> categoryNames = Map.of();
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:55: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private Set<Long> favorites = new HashSet<>();
+                      ^
+src/main/java/com/lowcarbon/gui/panel/ItemListPanel.java:66: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(0, 14));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:63: warning: [serial] serializable class ItemPublishPanel has no definition of serialVersionUID
+public class ItemPublishPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:72: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:73: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ImageStorageService imageService;
+                                      ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:94: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private Item editingItem;
+                 ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:103: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private ItemImage existingImage;
+                      ^
+src/main/java/com/lowcarbon/gui/panel/ItemPublishPanel.java:119: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(0, 10));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/ItemManagePanel.java:46: warning: [serial] serializable class ItemManagePanel has no definition of serialVersionUID
+public class ItemManagePanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/ItemManagePanel.java:58: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ItemManagePanel.java:68: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private List<Item> currentItems = new ArrayList<>();
+                       ^
+src/main/java/com/lowcarbon/gui/panel/ItemManagePanel.java:127: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+        categoryCache = null; // 重新加载分类缓存，避免管理员改名/新增后显示过期
+        ^
+src/main/java/com/lowcarbon/gui/panel/ItemManagePanel.java:79: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(5, 5));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:43: warning: [serial] serializable class FavoritePanel has no definition of serialVersionUID
+public class FavoritePanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:55: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final FavoriteService favoriteService;
+                                  ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:56: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:66: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private List<Item> currentItems = new ArrayList<>();
+                       ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:69: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private Map<Long, String> categoryNames = new HashMap<>();
+                              ^
+src/main/java/com/lowcarbon/gui/panel/FavoritePanel.java:81: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(5, 5));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:71: warning: [serial] serializable class TransactionPanel has no definition of serialVersionUID
+public class TransactionPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:80: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final TransactionService txService;
+                                     ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:81: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:82: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final UserService userService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:83: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ReviewService reviewService;
+                                ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:98: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private List<Transaction> currentRecords = new ArrayList<>();
+                              ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:103: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<Long, Item> itemCache = new HashMap<>();
+                                  ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:106: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<Long, User> userCache = new HashMap<>();
+                                  ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:109: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<Long, Boolean> reviewedRecordCache = new HashMap<>();
+                                     ^
+src/main/java/com/lowcarbon/gui/panel/TransactionPanel.java:118: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(5, 5));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:48: warning: [serial] serializable class StatisticsPanel has no definition of serialVersionUID
+public class StatisticsPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:53: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final StatisticsService statsService;
+                                    ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:61: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<String, JLabel> overviewValueLabels = new java.util.LinkedHashMap<>();
+                                      ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:64: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<String, JLabel> carbonValueLabels = new java.util.LinkedHashMap<>();
+                                      ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:67: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Map<String, JLabel> userProfileValueLabels = new java.util.LinkedHashMap<>();
+                                      ^
+src/main/java/com/lowcarbon/gui/panel/StatisticsPanel.java:81: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(4, 4));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/AdminPanel.java:59: warning: [serial] serializable class AdminPanel has no definition of serialVersionUID
+public class AdminPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/AdminPanel.java:64: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final AdminService adminService;
+                               ^
+src/main/java/com/lowcarbon/gui/panel/AdminPanel.java:65: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/AdminPanel.java:90: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private List<Category> currentCategories = new ArrayList<>();
+                           ^
+src/main/java/com/lowcarbon/gui/panel/AdminPanel.java:100: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setLayout(new BorderLayout(4, 4));
+                 ^
+src/main/java/com/lowcarbon/gui/panel/LoginPanel.java:34: warning: [serial] serializable class LoginPanel has no definition of serialVersionUID
+public class LoginPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/panel/LoginPanel.java:39: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final UserService userService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/LoginPanel.java:54: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        JPanel form = com.lowcarbon.gui.ui.AuthLayout.build(this, "欢迎回来", "登录账号，继续你的校园循环之旅");
+                                                            ^
+src/main/java/com/lowcarbon/gui/ui/ItemCardGrid.java:11: warning: [serial] serializable class ItemCardGrid has no definition of serialVersionUID
+public final class ItemCardGrid extends JPanel implements Scrollable {
+             ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:40: warning: [serial] serializable class ReviewDialog has no definition of serialVersionUID
+public class ReviewDialog extends JDialog {
+       ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:44: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Transaction tx;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:46: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ReviewService reviewService;
+                                ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:47: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final TransactionService txService;
+                                     ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:48: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final ItemService itemService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ReviewDialog.java:69: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setSize(480, 360);
+               ^
+src/main/java/com/lowcarbon/gui/panel/ChangePasswordDialog.java:34: warning: [serial] serializable class ChangePasswordDialog has no definition of serialVersionUID
+public class ChangePasswordDialog extends JDialog {
+       ^
+src/main/java/com/lowcarbon/gui/panel/ChangePasswordDialog.java:39: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final UserService userService;
+                              ^
+src/main/java/com/lowcarbon/gui/panel/ChangePasswordDialog.java:58: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setSize(400, 280);
+               ^
+src/main/java/com/lowcarbon/gui/ui/RoundedPanel.java:11: warning: [serial] serializable class RoundedPanel has no definition of serialVersionUID
+public class RoundedPanel extends JPanel {
+       ^
+src/main/java/com/lowcarbon/gui/ui/ItemCard.java:15: warning: [serial] serializable class ItemCard has no definition of serialVersionUID
+public final class ItemCard extends RoundedPanel {
+             ^
+src/main/java/com/lowcarbon/gui/ui/ItemCard.java:16: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private ItemViewData entry;
+                         ^
+src/main/java/com/lowcarbon/gui/ui/ItemCard.java:25: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final Consumer<ItemViewData> open;
+                                         ^
+src/main/java/com/lowcarbon/gui/ui/RoundedPanel.java:18: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setOpaque(false);
+                 ^
+src/main/java/com/lowcarbon/gui/ui/ItemPhoto.java:13: warning: [serial] serializable class ItemPhoto has no definition of serialVersionUID
+public final class ItemPhoto extends JComponent {
+             ^
+src/main/java/com/lowcarbon/gui/ui/ItemPhoto.java:14: warning: [serial] non-transient instance field of a serializable class declared with a non-serializable type
+    private final BufferedImage image;
+                                ^
+src/main/java/com/lowcarbon/gui/ui/RoundedBorder.java:11: warning: [serial] serializable class RoundedBorder has no definition of serialVersionUID
+public final class RoundedBorder extends AbstractBorder {
+             ^
+src/main/java/com/lowcarbon/gui/ui/AuthLayout.java:65: warning: [serial] serializable class WelcomeArt has no definition of serialVersionUID
+    private static final class WelcomeArt extends JPanel {
+                         ^
+src/main/java/com/lowcarbon/gui/ui/WrapLayout.java:10: warning: [serial] serializable class WrapLayout has no definition of serialVersionUID
+public final class WrapLayout extends FlowLayout {
+             ^
+src/main/java/com/lowcarbon/gui/ui/CampusTable.java:12: warning: [serial] serializable class CampusTable has no definition of serialVersionUID
+public class CampusTable extends JTable {
+       ^
+src/main/java/com/lowcarbon/gui/ui/CampusTable.java:18: warning: [this-escape] possible 'this' escape before subclass is fully initialized
+        setRowHeight(44);
+                    ^
+81 warnings
