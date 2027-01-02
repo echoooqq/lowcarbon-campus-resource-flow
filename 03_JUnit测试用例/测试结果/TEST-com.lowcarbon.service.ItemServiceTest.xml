@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.lowcarbon.service.ItemServiceTest" time="0.031" tests="48" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/test-classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/xerial/sqlite-jdbc/3.45.1.0/sqlite-jdbc-3.45.1.0.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-simple/2.0.12/slf4j-simple-2.0.12.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/junit/junit/4.13.2/junit-4.13.2.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Etc/UTC"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/.archive/tools/jdk-21.0.13.1+2/lib"/>
+    <property name="sun.java.command" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire/surefirebooter-20270102113145172_3.jar /root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire 2027-01-02T11-31-45_112-jvmRun1 surefire-20270102113145172_1tmp surefire_0-20270102113145172_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/test-classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/classes:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/xerial/sqlite-jdbc/3.45.1.0/sqlite-jdbc-3.45.1.0.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/slf4j/slf4j-simple/2.0.12/slf4j-simple-2.0.12.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/net/coobird/thumbnailator/0.4.20/thumbnailator-0.4.20.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/junit/junit/4.13.2/junit-4.13.2.jar:/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/root"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/root/operating_system/lowcarbon-campus-resource-flow-main/.archive/tools/jdk-21.0.13.1+2"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="surefire.real.class.path" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/target/surefire/surefirebooter-20270102113145172_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.13.1+2-LTS"/>
+    <property name="user.name" value="root"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="5.15.0-198-generic"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Temurin-21.0.13.1+2"/>
+    <property name="localRepository" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="java.version" value="21.0.13.1"/>
+    <property name="user.dir" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="21.0.13.1+2-LTS"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="maven.repo.local" value="/root/operating_system/lowcarbon-campus-resource-flow-main/02_完整源代码工程/../.archive/tools/m2"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="lowcarbon.db.path" value="lowcarbon_unit_test.db"/>
+  </properties>
+  <testcase name="testSearchOnSale_ByKeyword" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=Java 编程
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=Python 入门
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=3, publisherId=1, name=耳机
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_CategoryNotExist" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testTransition_ReservedToSold" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=测试物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, RESERVED → SOLD
+]]></system-err>
+  </testcase>
+  <testcase name="testSearchByKeyword" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=Python 核心技术
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=Java 思想
+]]></system-err>
+  </testcase>
+  <testcase name="testCountItems" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=x
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_Success" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=高等数学
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_SoldStatusRejected" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=非法状态
+]]></system-err>
+  </testcase>
+  <testcase name="testTransition_SoldIsTerminal" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=测试物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+WARNING: 非法状态流转: itemId=1, SOLD → ON_SALE
+]]></system-err>
+  </testcase>
+  <testcase name="testAdminTakeOffShelf_Success" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=违规物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, ON_SALE → OFF_SHELF
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService adminTakeOffShelf
+WARNING: 管理员强制下架物品: itemId=1, name=违规物品, publisherId=1, adminId=2, reason=内容违规
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_WithOffShelfStatus" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=暂不上架
+]]></system-err>
+  </testcase>
+  <testcase name="testTransition_ReservedBackToOnSale" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=测试物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, RESERVED → ON_SALE
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_ReservedItem" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=流转中
+]]></system-err>
+  </testcase>
+  <testcase name="testTakeOffShelf_Success" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=在售物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, ON_SALE → OFF_SHELF
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService takeOffShelf
+INFO: 发布者下架物品: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testTakeOffShelf_AlreadyOffShelf" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=已下架
+]]></system-err>
+  </testcase>
+  <testcase name="testListByPublisher" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=发布1
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=发布2
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_BlankName" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testTransition_IllegalOnSaleToSold" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=测试物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+WARNING: 非法状态流转: itemId=1, ON_SALE → SOLD
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_NegativePrice" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testPublish_WithNullStatus_DefaultsToOnSale" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=默认在售
+]]></system-err>
+  </testcase>
+  <testcase name="testTransition_OffShelfIsTerminal" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=测试物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+WARNING: 非法状态流转: itemId=1, OFF_SHELF → ON_SALE
+]]></system-err>
+  </testcase>
+  <testcase name="testTakeOffShelf_AlreadyReserved" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=已被预定
+]]></system-err>
+  </testcase>
+  <testcase name="testAdminTakeOffShelf_CanForceOffReserved" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=欺诈物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, RESERVED → OFF_SHELF
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService adminTakeOffShelf
+WARNING: 管理员强制下架物品: itemId=1, name=欺诈物品, publisherId=1, adminId=2, reason=涉嫌欺诈
+]]></system-err>
+  </testcase>
+  <testcase name="testListOnSale" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=a
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=b
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=3, publisherId=1, name=c
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_StatusChangedToOffShelf" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=可切换状态
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService update
+INFO: 物品修改成功: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testSearchByKeyword_Blank" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testPublish_WithSoldStatus_Rejected" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testUpdate_StatusBackToOnSale" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=重新上架
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService update
+INFO: 物品修改成功: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testAdminTakeOffShelf_NotAdmin" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=物品
+]]></system-err>
+  </testcase>
+  <testcase name="testListAllCategories" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testPublish_TooLongName" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testSearchOnSale_ByPriceRange" classname="com.lowcarbon.service.ItemServiceTest" time="0.002">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=便宜
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=中等
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=3, publisherId=1, name=贵
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_SoldItem" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=已成交
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_NotOwner" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testListByPublisher_Null" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testPublish_PublisherNotExist" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testUpdate_NullStatusKeepsOriginal" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=保持状态
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService update
+INFO: 物品修改成功: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testSearchOnSale_ByCategory" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=教材
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_WithReservedStatus_Rejected" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testTakeOffShelf_NotOwner" classname="com.lowcarbon.service.ItemServiceTest" time="0.001"/>
+  <testcase name="testUpdate_OnlyName" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=原名称
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService update
+INFO: 物品修改成功: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_NullPublisherId" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testUpdate_ReservedStatusRejected" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=非法状态
+]]></system-err>
+  </testcase>
+  <testcase name="testFindById_NotExist" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testUpdate_Success" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=待修改物品
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService update
+INFO: 物品修改成功: itemId=1, operatorId=1
+]]></system-err>
+  </testcase>
+  <testcase name="testTransition_OnSaleToReserved" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=正常流转
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService transitionStatus
+INFO: 物品状态变更: itemId=1, ON_SALE → RESERVED
+]]></system-err>
+  </testcase>
+  <testcase name="testPublish_NullTradeType_DefaultsToSell" classname="com.lowcarbon.service.ItemServiceTest" time="0.0">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=无类型物品
+]]></system-err>
+  </testcase>
+  <testcase name="testUpdate_ItemNotExist" classname="com.lowcarbon.service.ItemServiceTest" time="0.0"/>
+  <testcase name="testSearchOnSale_Combined" classname="com.lowcarbon.service.ItemServiceTest" time="0.001">
+    <system-err><![CDATA[Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=1, publisherId=1, name=高等数学 上
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=2, publisherId=1, name=高等数学 下
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=3, publisherId=1, name=耳机
+Jan 02, 2027 11:32:21 AM com.lowcarbon.service.ItemService publish
+INFO: 物品发布成功: itemId=4, publisherId=1, name=高等数学 贵
+]]></system-err>
+  </testcase>
+</testsuite>

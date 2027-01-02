@@ -1,0 +1,119 @@
+@startuml 发布物品时序图
+skinparam defaultFontName Noto Sans CJK SC
+skinparam shadowing false
+skinparam ArrowColor #527662
+skinparam ActorBorderColor #527662
+skinparam ParticipantBorderColor #527662
+skinparam ParticipantBackgroundColor #F4F8F4
+skinparam SequenceLifeLineBorderColor #A5B8A8
+skinparam NoteBackgroundColor #F6F4EE
+skinparam NoteBorderColor #C8D5C9
+title 发布物品与可选图片
+actor 用户 as U
+participant ItemPublishPanel as P
+participant "SwingWorker 后台任务" as W
+participant ItemService as S
+participant ItemDao as D
+participant ImageStorageService as I
+database SQLite as DB
+U -> P : 填写信息并提交
+P -> P : 校验输入、禁用重复提交
+P -> W : execute()
+W -> S : publish(publisherId, name, categoryId, ...)
+S -> S : 校验用户、分类、价格和状态
+S -> D : insert(item)
+D -> DB : INSERT item（绑定参数）
+DB --> D : itemId
+D --> S : itemId
+S --> W : Item
+opt 选择了图片
+ W -> I : saveItemImage(itemId, operatorId, file)
+ I -> I : 校验格式/大小，压缩并保存文件
+ I -> DB : 通过 ItemImageDao 写入图片记录
+end
+W --> P : done() 在 EDT 更新界面
+P -> P : 显示结果，成功后进入“我的物品”
+@enduml
+
+@startuml 流转处理时序图
+skinparam defaultFontName Noto Sans CJK SC
+skinparam shadowing false
+skinparam ArrowColor #527662
+skinparam ActorBorderColor #527662
+skinparam ParticipantBorderColor #527662
+skinparam ParticipantBackgroundColor #F4F8F4
+skinparam SequenceLifeLineBorderColor #A5B8A8
+skinparam NoteBackgroundColor #F6F4EE
+skinparam NoteBorderColor #C8D5C9
+title 发起意向、卖家同意与完成流转
+actor 发起者 as B
+actor 发布者 as S
+participant ItemListPanel as L
+participant TransactionPanel as P
+participant TransactionService as T
+participant TransactionDao as TD
+participant ItemDao as ID
+B -> L : 点击物品卡片并查看详情
+L -> P : MainFrame.initiateTransaction(item)
+B -> P : 提交意向
+P -> T : create(itemId, initiatorId, remark)
+T -> ID : findById(itemId)
+ID --> T : Item
+T -> T : 校验在售、非本人、无活跃流转
+T -> TD : insert(Transaction[PENDING])
+T -> ID : updateStatus(itemId, RESERVED)
+T --> P : Transaction
+S -> P : 同意意向
+P -> T : approve(recordId, operatorId)
+T -> T : 校验发布者权限和 PENDING 状态
+T -> TD : update（APPROVED）
+T --> P : Transaction
+B -> P : 确认完成（发布者也可确认）
+P -> T : complete(recordId, operatorId)
+T -> T : 校验参与者和 APPROVED 状态
+T -> TD : update（COMPLETED、completeTime）
+T -> ID : updateStatus(itemId, SOLD)
+T --> P : Transaction
+note over T, ID
+拒绝或取消时，物品恢复 ON_SALE。
+记录与物品由独立 DAO 调用更新。
+end note
+@enduml
+
+@startuml 评价时序图
+skinparam defaultFontName Noto Sans CJK SC
+skinparam shadowing false
+skinparam ArrowColor #527662
+skinparam ActorBorderColor #527662
+skinparam ParticipantBorderColor #527662
+skinparam ParticipantBackgroundColor #F4F8F4
+skinparam SequenceLifeLineBorderColor #A5B8A8
+skinparam NoteBackgroundColor #F6F4EE
+skinparam NoteBorderColor #C8D5C9
+title 已完成流转的双向评价
+actor 参与者 as U
+participant ReviewDialog as P
+participant ReviewService as R
+participant TransactionDao as T
+participant ItemDao as I
+participant ReviewDao as D
+participant UserService as S
+U -> P : 填写评分与评论
+P -> R : submit(recordId, reviewerId, rating, comment)
+R -> T : findById(recordId)
+T --> R : Transaction
+R -> I : findById(itemId)
+I --> R : Item
+R -> R : 校验已完成、参与者、评分范围和评论长度
+R -> D : 查询是否已评价
+D --> R : 查询结果
+R -> D : insert(review)
+D --> R : reviewId
+R -> S : adjustCreditScore(revieweeId, delta)
+R --> P : Review
+P -> P : 显示结果并刷新记录
+note over R, S
+信用分由评价服务直接更新。
+物品下架的观察者通知是另一个独立机制。
+end note
+@enduml

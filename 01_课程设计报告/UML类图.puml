@@ -1,0 +1,119 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #577364
+skinparam classBackgroundColor #F4F8F4
+skinparam classBorderColor #527662
+skinparam packageBackgroundColor #FAFBF8
+skinparam linetype ortho
+title 系统主要类及分层依赖
+left to right direction
+package "GUI 表示层" {
+  class MainFrame {
+    - currentUser: User
+    + showItemList(): void
+    + initiateTransaction(item: Item): void
+  }
+  class ItemListPanel {
+    - cardGrid: ItemCardGrid
+    + refresh(): void
+    + refreshCategories(): void
+  }
+  class ItemCard
+  class ItemViewData <<record>>
+  class ItemCardGrid
+  class CampusTheme
+}
+package "Service 业务层" {
+class UserService {
+  + register(...): User
+  + login(...): User
+  + changePassword(...): void
+}
+class ItemService {
+  + publish(...): Item
+  + searchOnSale(...): List<Item>
+  + transitionStatus(...): void
+}
+class TransactionService {
+  + create(...): Transaction
+  + approve(...): Transaction
+  + complete(...): Transaction
+}
+class ReviewService {
+  + submit(...): Review
+}
+class FavoriteService {
+  + listFavorites(...): List<Item>
+  + addFavorite(...): void
+}
+class ImageStorageService {
+  + saveItemImage(...): ItemImage
+}
+class StatisticsService {
+  + overview(): Map
+  + exportAll(...): void
+}
+class AdminService {
+  + verifyAdmin(...): User
+  + forceOffShelf(...): void
+}
+}
+package "DAO 数据访问接口" {
+interface UserDao
+interface ItemDao
+interface CategoryDao
+interface TransactionDao
+interface ReviewDao
+interface FavoriteDao
+interface ItemImageDao
+}
+class DatabaseManager <<singleton>>
+MainFrame *-- ItemListPanel
+MainFrame ..> CampusTheme
+ItemListPanel *-- ItemCardGrid
+ItemCardGrid o-- ItemCard
+ItemCard --> ItemViewData
+ItemListPanel --> ItemService
+ItemListPanel --> UserService
+ItemListPanel --> FavoriteService
+ItemListPanel --> ImageStorageService
+UserService --> UserDao
+ItemService --> ItemDao
+ItemService --> UserDao
+ItemService --> CategoryDao
+TransactionService --> TransactionDao
+TransactionService --> ItemDao
+TransactionService --> UserDao
+ReviewService --> ReviewDao
+ReviewService --> TransactionDao
+ReviewService --> ItemDao
+ReviewService --> UserService
+FavoriteService --> FavoriteDao
+FavoriteService --> UserDao
+FavoriteService --> ItemDao
+ImageStorageService --> ItemImageDao
+ImageStorageService --> ItemDao
+StatisticsService --> UserDao
+StatisticsService --> ItemDao
+StatisticsService --> TransactionDao
+StatisticsService --> ReviewDao
+StatisticsService --> CategoryDao
+AdminService --> UserService
+AdminService --> ItemService
+AdminService --> StatisticsService
+AdminService --> UserDao
+AdminService --> ItemDao
+AdminService --> CategoryDao
+note right of DatabaseManager
+DAO 的 JDBC 实现通过本类取得连接。
+连接由每次 DAO 调用创建并关闭。
+end note
+note bottom of MainFrame
+主窗口还组合登录、注册、发布、管理、收藏、
+流转、统计和管理员面板；此图仅展开大厅。
+方法参数以省略号简写，实体字段见实体类图。
+end note
+@enduml

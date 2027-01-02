@@ -1,0 +1,57 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #577364
+skinparam classBackgroundColor #F4F8F4
+skinparam classBorderColor #527662
+skinparam packageBackgroundColor #FAFBF8
+skinparam linetype ortho
+title 设计模式的主要类型
+package "工厂与单例" {
+ class DatabaseManager <<singleton>>
+ class DaoFactory <<factory>>
+ class ServiceFactory <<factory>>
+ interface ItemDao
+ class ItemDaoImpl
+ class ItemService
+ DaoFactory ..> ItemDaoImpl : 创建
+ ItemDao <|.. ItemDaoImpl
+ ItemDaoImpl ..> DatabaseManager
+ ServiceFactory ..> DaoFactory
+ ServiceFactory ..> ItemService : 缓存共享实例
+ ItemService --> ItemDao
+}
+package "策略" {
+ interface ItemFilterStrategy {
+  + filter(items): List<Item>
+ }
+ class CategoryFilterStrategy
+ class KeywordFilterStrategy
+ class PriceRangeFilterStrategy
+ class CompositeFilterStrategy
+ ItemFilterStrategy <|.. CategoryFilterStrategy
+ ItemFilterStrategy <|.. KeywordFilterStrategy
+ ItemFilterStrategy <|.. PriceRangeFilterStrategy
+ ItemFilterStrategy <|.. CompositeFilterStrategy
+ CompositeFilterStrategy o-- ItemFilterStrategy
+ ItemService ..> CompositeFilterStrategy
+}
+package "观察者" {
+ interface ItemStatusSubject
+ interface ItemStatusObserver {
+  + onStatusChanged(itemId, oldStatus, newStatus): void
+ }
+ class CreditAdjustObserver
+ class UserService
+ ItemStatusSubject <|.. ItemService
+ ItemService o-- ItemStatusObserver
+ ItemStatusObserver <|.. CreditAdjustObserver
+ CreditAdjustObserver --> UserService
+}
+note bottom of CreditAdjustObserver
+观察者需要显式注册；集成测试覆盖注册后的通知。
+当前启动入口没有自动注册本观察者。
+end note
+@enduml

@@ -1,0 +1,45 @@
+@startuml
+skinparam defaultFontName Noto Sans CJK SC
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam ArrowColor #577364
+skinparam classBackgroundColor #F4F8F4
+skinparam classBorderColor #527662
+skinparam packageBackgroundColor #FAFBF8
+skinparam linetype ortho
+title DAO 接口与 JDBC 实现
+interface UserDao
+class UserDaoImpl
+UserDao <|.. UserDaoImpl
+UserDaoImpl ..> DatabaseManager
+interface ItemDao
+class ItemDaoImpl
+ItemDao <|.. ItemDaoImpl
+ItemDaoImpl ..> DatabaseManager
+interface CategoryDao
+class CategoryDaoImpl
+CategoryDao <|.. CategoryDaoImpl
+CategoryDaoImpl ..> DatabaseManager
+interface TransactionDao
+class TransactionDaoImpl
+TransactionDao <|.. TransactionDaoImpl
+TransactionDaoImpl ..> DatabaseManager
+interface ReviewDao
+class ReviewDaoImpl
+ReviewDao <|.. ReviewDaoImpl
+ReviewDaoImpl ..> DatabaseManager
+interface FavoriteDao
+class FavoriteDaoImpl
+FavoriteDao <|.. FavoriteDaoImpl
+FavoriteDaoImpl ..> DatabaseManager
+interface ItemImageDao
+class ItemImageDaoImpl
+ItemImageDao <|.. ItemImageDaoImpl
+ItemImageDaoImpl ..> DatabaseManager
+class DatabaseManager <<singleton>> {
+ - instance: DatabaseManager
+ + getInstance(): DatabaseManager
+ + getConnection(): Connection
+}
+@enduml
